@@ -164,15 +164,39 @@ preview.addEventListener("scroll", () => syncScroll(2));
 addEventListener("resize", () => { if (lastBlocks.length) buildMirror(lastBlocks, lastLines); });
 function updateStatus() {
   const v = editor.value;
-  $("stWords").textContent = (v.trim().match(/\S+/g) || []).length + " kelime";
-  $("stLines").textContent = v.split("\n").length + " satır";
+  const kelime = (v.trim().match(/\S+/g) || []).length;
+  const s = editor.selectionStart;
+  const satır = v.slice(0, s).split("\n").length;
+  const sütun = s - (v.lastIndexOf("\n", s - 1) + 1) + 1;
+  const seçim = editor.selectionEnd - editor.selectionStart;
+  $("stWords").textContent = kelime + " kelime · " + v.length + " karakter" + (seçim ? ` · ${seçim} seçili` : "");
+  $("stLines").textContent = `satır ${satır}, sütun ${sütun} / ${v.split("\n").length}`;
+  $("stRead").textContent = "~" + Math.max(1, Math.round(kelime / 200)) + " dk okuma";
   $("stState").textContent = dirty ? "● kaydedilmedi" : "kaydedildi";
   $("fname").innerHTML = (dirty ? '<span class="dot">● </span>' : "") + fileName;
   document.title = (dirty ? "● " : "") + fileName + " — cemd";
+  if (isElectron) window.cemd.setDirty(dirty);
 }
 let t;
-function schedule() { dirty = true; clearTimeout(t); t = setTimeout(render, 150); updateStatus(); }
+function schedule() { dirty = true; clearTimeout(t); t = setTimeout(render, 150); updateStatus(); taslakKaydet(); }
 editor.addEventListener("input", schedule);
+for (const olay of ["click", "keyup", "select", "focus"]) editor.addEventListener(olay, updateStatus);
+
+/* sürükle-bırak ile dosya açma (Electron, web ve Android) */
+addEventListener("dragover", (e) => { e.preventDefault(); });
+addEventListener("drop", async (e) => {
+  e.preventDefault();
+  const f = e.dataTransfer?.files?.[0];
+  if (!f) return;
+  if (isElectron && f.path) {
+    const r = await window.cemd.read(f.path);
+    if (r) loadFile(r);
+    return;
+  }
+  const r = new FileReader();
+  r.onload = () => loadFile({ path: f.name, content: r.result });
+  r.readAsText(f);
+});
 
 /* ── Dosya işlemleri (Electron varsa native; yoksa web/Android yedeği) ── */
 const isElectron = typeof window.cemd !== "undefined";
@@ -227,26 +251,26 @@ async function doOpen() {
   webInput.value = ""; webInput.click();
 }
 async function doSave() {
-  if (isElectron) { if (!curPath) return doSaveAs(); await window.cemd.write(curPath, editor.value); dirty = false; updateStatus(); return; }
+  if (isElectron) { if (!curPath) return doSaveAs(); await window.cemd.write(curPath, editor.value); dirty = false; taslakSil(); updateStatus(); return; }
   return doSaveAs();
 }
 async function doSaveAs() {
-  if (isElectron) { const p = await window.cemd.saveAs(editor.value); if (p) { curPath = p; fileName = p.split(/[\\/]/).pop(); dirty = false; updateStatus(); } return; }
+  if (isElectron) { const p = await window.cemd.saveAs(editor.value); if (p) { curPath = p; fileName = p.split(/[\\/]/).pop(); dirty = false; taslakSil(); updateStatus(); } return; }
   // web/Android: File System Access API varsa yerinde kaydet, yoksa indir
   if (window.showSaveFilePicker) {
     try {
       const h = await window.showSaveFilePicker({ suggestedName: fileName, types: [{ description: "Markdown", accept: { "text/markdown": [".md"] } }] });
       const w = await h.createWritable(); await w.write(editor.value); await w.close();
-      fileName = h.name; dirty = false; updateStatus(); return;
+      fileName = h.name; dirty = false; taslakSil(); updateStatus(); return;
     } catch (e) { if (e.name === "AbortError") return; }
   }
   const blob = new Blob([editor.value], { type: "text/markdown" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fileName; a.click();
-  dirty = false; updateStatus();
+  dirty = false; taslakSil(); updateStatus();
 }
 function doNew() {
   if (dirty && !confirm("Kaydedilmemiş değişiklikler var. Yeni dosya açılsın mı?")) return;
-  curPath = null; fileName = "adsız.md"; editor.value = ""; dirty = false; render(); editor.focus();
+  curPath = null; fileName = "adsız.md"; editor.value = ""; dirty = false; taslakSil(); render(); editor.focus();
 }
 
 /* ── Düzenleme çekirdeği ──
@@ -400,6 +424,52 @@ $("findbar").addEventListener("keydown", (e) => {
   if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); findNext(e.shiftKey); }
   else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); findClose(); }
 });
+/* ── Dışa aktarma ── */
+// Önizlemeyi tek başına açılabilen bir HTML belgesine gömer (stil dahil, betik yok).
+function htmlBelge() {
+  return `<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><title>${esc(fileName.replace(/\.[^.]+$/, ""))}</title>
+<style>${window.CEMD_CSS || ""}
+body{display:block;padding:32px;max-width:900px;margin:0 auto}</style></head>
+<body class="markdown-body">
+${preview.innerHTML}
+</body></html>`;
+}
+async function exportHTML() {
+  const içerik = htmlBelge();
+  if (isElectron) {
+    const p = await window.cemd.saveHtml(içerik, fileName);
+    if (p) { $("stState").textContent = "dışa aktarıldı: " + p.split(/[\\/]/).pop(); }
+    return;
+  }
+  const blob = new Blob([içerik], { type: "text/html" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = fileName.replace(/\.[^.]+$/, "") + ".html"; a.click();
+}
+const doPrint = () => window.print();
+
+/* ── Taslak kurtarma ──
+   Android/web'de dosya sistemi yok, masaüstünde de çökme olabilir: içerik
+   localStorage'a yazılır, açılışta dosya yoksa geri yüklenir. */
+let taslakT;
+function taslakKaydet() {
+  clearTimeout(taslakT);
+  taslakT = setTimeout(() => {
+    try { localStorage.setItem("cemd:draft", JSON.stringify({ ad: fileName, metin: editor.value, t: Date.now() })); }
+    catch (e) { /* kota dolu: sessiz geç */ }
+  }, 1200);
+}
+const taslakSil = () => localStorage.removeItem("cemd:draft");
+function taslakYükle() {
+  try {
+    const d = JSON.parse(localStorage.getItem("cemd:draft") || "null");
+    if (!d || !d.metin || d.metin === editor.value) return false;
+    editor.value = d.metin; fileName = d.ad || "adsız.md"; dirty = true;
+    $("stState").textContent = "taslak geri yüklendi";
+    return true;
+  } catch (e) { return false; }
+}
+
 /* ── Arama ve değiştirme ── */
 let harfDuyarlı = false;
 function findOpen(değiştir) {
@@ -463,6 +533,8 @@ const KISAYOLLAR = [
     ["Ctrl+O", "Aç", doOpen],
     ["Ctrl+S", "Kaydet", doSave],
     ["Ctrl+Shift+S", "Farklı kaydet", doSaveAs],
+    ["Ctrl+Shift+E", "HTML olarak dışa aktar", exportHTML],
+    ["Ctrl+P", "Yazdır / PDF", doPrint],
   ]],
   ["Düzenle", [
     ["Ctrl+F", "Ara", () => findOpen(false)],
@@ -552,6 +624,7 @@ if (isElectron) {
   window.cemd.onMenu((action) => {
     if (action === "new") doNew(); else if (action === "open") doOpen(); else if (action === "save") doSave();
     else if (action === "saveas") doSaveAs(); else if (action === "theme") toggleTheme();
+    else if (action === "print") doPrint(); else if (action === "exporthtml") exportHTML();
     else if (action.startsWith("mode:")) setMode(action.slice(5));
   });
 }
@@ -561,6 +634,7 @@ if (isElectron) {
   const th = localStorage.getItem("cemd:theme"); if (th) document.documentElement.setAttribute("data-theme", th);
   const md = localStorage.getItem("cemd:mode"); if (md) setMode(md);
   initExamples();
+  if (!curPath) taslakYükle();
   editor.value = "# Merhaba 👋\n\ncemd — canlı önizlemeli Markdown editörü.\n\n## Mermaid diyagramı\n\n```mermaid\ngraph LR;\n  A[Yaz] --> B[Önizle];\n  B --> C{Beğendin mi?};\n  C -->|Evet| D[Kaydet];\n  C -->|Hayır| A;\n```\n\n## Animasyonlu SVG\n\n<svg width=\"120\" height=\"120\" viewBox=\"0 0 120 120\">\n  <circle cx=\"60\" cy=\"60\" r=\"20\" fill=\"#8b83ff\">\n    <animate attributeName=\"r\" values=\"20;45;20\" dur=\"2s\" repeatCount=\"indefinite\"/>\n    <animate attributeName=\"opacity\" values=\"1;.3;1\" dur=\"2s\" repeatCount=\"indefinite\"/>\n  </circle>\n</svg>\n\n- Liste, **kalın**, *italik*, `kod`\n- Tablo, alıntı, bağlantı desteği\n";
   render();
 })();

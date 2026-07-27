@@ -84,7 +84,7 @@ Uygulama dört örnek dosyayla birlikte gelir:
 
 Örnekleri değiştirdikten sonra gömülü kopyayı yenile:
 ```bash
-cd gui && npm run examples     # examples/ → renderer/examples.js
+cd gui && npm run examples     # examples/ + style.css → renderer/embedded.js
 ```
 
 ## Masaüstü GUI (`gui/`)
@@ -118,8 +118,19 @@ Tam liste uygulamada **F1** ile açılır (araç çubuğundaki **?** düğmesi d
 | `Ctrl+Alt+1…6` / `Ctrl+Alt+0` | Başlık seviyesi · başlığı kaldır |
 | `Ctrl+Shift+L / O / G / Q` | Madde · numaralı · görev listesi · alıntı |
 | `Ctrl+Shift+T / C / M / H` | Tablo · kod bloğu · mermaid · yatay çizgi |
+| `Ctrl+Shift+E` / `Ctrl+P` | HTML olarak dışa aktar · yazdır / PDF |
 | `Ctrl+1` / `Ctrl+2` / `Ctrl+3` | Bölünmüş · düzenle · önizleme |
 | `Ctrl+D` / `F1` | Tema · kısayol yardımı |
+
+### Diğer masaüstü işlevleri
+
+- **Son dosyalar** — Dosya menüsünde son 10 belge (var olmayanlar listeden düşer)
+- **Sürükle-bırak** — pencereye bırakılan `.md` / `.mmd` / `.svg` dosyası açılır
+- **Kapanış koruması** — kaydedilmemiş değişiklik varsa "Kaydet ve çık / Kaydetmeden çık / Vazgeç"
+- **Taslak kurtarma** — yazılan metin sürekli yerel depoya yazılır; dosya açık değilken uygulama
+  yeniden başlarsa taslak geri yüklenir (Android ve web dahil)
+- **HTML dışa aktarma** — stil gömülü, betik içermeyen tek dosya; `Ctrl+P` ile PDF'e yazdırma
+- **Durum çubuğu** — kelime/karakter/seçim sayısı, satır-sütun konumu, tahmini okuma süresi
 
 ### Tüm platformlar
 GUI, tek bir web tabanlı çekirdekten tüm platformlara paketlenir (GitHub Actions ile):

@@ -1,12 +1,14 @@
-// examples/ altındaki örnek dosyaları renderer/examples.js içine gömer.
-// Neden gömüyoruz: Electron file:// ve Android WebView'de göreli dosya fetch'i
-// engelli; tek JS dosyası her platformda çalışır.
+// examples/ altındaki örnek dosyaları ve renderer/style.css'i renderer/embedded.js
+// içine gömer. Neden gömüyoruz: Electron file:// ve Android WebView'de göreli dosya
+// fetch'i engelli; tek JS dosyası her platformda çalışır. CSS ayrıca HTML dışa
+// aktarmada tek başına açılabilen belge üretmek için gerekiyor.
 // Çalıştır: npm run examples
 const fs = require("fs");
 const path = require("path");
 
 const SRC = path.join(__dirname, "..", "examples");
-const OUT = path.join(__dirname, "..", "renderer", "examples.js");
+const CSS = path.join(__dirname, "..", "renderer", "style.css");
+const OUT = path.join(__dirname, "..", "renderer", "embedded.js");
 
 const ETIKET = {
   "ornek.md": "Markdown örneği",
@@ -23,8 +25,10 @@ const items = files.map((name) => ({
 }));
 
 const out = `"use strict";
-/* OTOMATİK ÜRETİLDİ — elle düzenleme. Kaynak: gui/examples/, üreten: npm run examples */
+/* OTOMATİK ÜRETİLDİ — elle düzenleme. Kaynak: gui/examples/ + renderer/style.css
+   Üreten: npm run examples */
 window.CEMD_EXAMPLES = ${JSON.stringify(items, null, 2)};
+window.CEMD_CSS = ${JSON.stringify(fs.readFileSync(CSS, "utf8"))};
 `;
 fs.writeFileSync(OUT, out, "utf8");
-console.log(`${items.length} örnek gömüldü → ${path.relative(process.cwd(), OUT)}`);
+console.log(`${items.length} örnek + stil gömüldü → ${path.relative(process.cwd(), OUT)}`);

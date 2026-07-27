@@ -5,6 +5,26 @@ const path = require("path");
 
 let win;
 let pendingFile = null; // çift-tık / komut satırı ile açılan dosya
+let kirli = false;      // renderer'dan bildirilen "kaydedilmemiş değişiklik" durumu
+
+/* ── Son açılan dosyalar ── */
+const RECENT_DOSYA = () => path.join(app.getPath("userData"), "recent.json");
+let recent = [];
+function recentYükle() {
+  try { recent = JSON.parse(fs.readFileSync(RECENT_DOSYA(), "utf8")).filter((p) => fs.existsSync(p)); }
+  catch (e) { recent = []; }
+}
+function recentEkle(p) {
+  if (!p) return;
+  recent = [p, ...recent.filter((x) => x !== p)].slice(0, 10);
+  try { fs.writeFileSync(RECENT_DOSYA(), JSON.stringify(recent), "utf8"); } catch (e) { /* yazılamadı: sessiz geç */ }
+  buildMenu();
+}
+function recentAç(p) {
+  if (!fs.existsSync(p)) return;
+  send("file:open", { path: p, content: fs.readFileSync(p, "utf8") });
+  recentEkle(p);
+}
 
 function fileFromArgv(argv) {
   // İlk gerçek dosya argümanını bul (Electron/flag'leri atla)
@@ -63,8 +83,25 @@ function createWindow() {
 
   win.webContents.on("did-finish-load", () => {
     const f = pendingFile || fileFromArgv(process.argv);
-    if (f && fs.existsSync(f)) win.webContents.send("file:open", { path: f, content: fs.readFileSync(f, "utf8") });
+    if (f && fs.existsSync(f)) { win.webContents.send("file:open", { path: f, content: fs.readFileSync(f, "utf8") }); recentEkle(f); }
     pendingFile = null;
+  });
+
+  // kaydedilmemiş değişiklikle kapatmaya karşı koruma
+  win.on("close", (e) => {
+    if (!kirli) return;
+    e.preventDefault();
+    const seçim = dialog.showMessageBoxSync(win, {
+      type: "warning",
+      buttons: ["Kaydet ve çık", "Kaydetmeden çık", "Vazgeç"],
+      defaultId: 0, cancelId: 2,
+      message: "Kaydedilmemiş değişiklikler var",
+      detail: "Çıkmadan önce ne yapılsın?",
+    });
+    if (seçim === 2) return;
+    if (seçim === 0) { send("menu:save"); setTimeout(() => { kirli = false; win.destroy(); }, 400); return; }
+    kirli = false;
+    win.destroy();
   });
 
   buildMenu();
@@ -82,6 +119,17 @@ function buildMenu() {
         { label: "Aç…", accelerator: `${mod}+O`, click: () => send("menu:open") },
         { label: "Kaydet", accelerator: `${mod}+S`, click: () => send("menu:save") },
         { label: "Farklı Kaydet…", accelerator: `${mod}+Shift+S`, click: () => send("menu:saveas") },
+        { type: "separator" },
+        {
+          label: "Son Dosyalar",
+          submenu: recent.length
+            ? [...recent.map((p) => ({ label: path.basename(p), sublabel: p, click: () => recentAç(p) })),
+               { type: "separator" }, { label: "Listeyi Temizle", click: () => { recent = []; recentEkle(null); buildMenu(); } }]
+            : [{ label: "(boş)", enabled: false }],
+        },
+        { type: "separator" },
+        { label: "HTML Olarak Dışa Aktar…", accelerator: `${mod}+Shift+E`, click: () => send("menu:exporthtml") },
+        { label: "Yazdır / PDF…", accelerator: `${mod}+P`, click: () => send("menu:print") },
         { type: "separator" },
         { label: "Örnek Dosyalar Klasörü", click: () => { installExamples(); shell.openPath(ORNEK_DIZIN()); } },
         { type: "separator" },
@@ -119,7 +167,7 @@ function buildMenu() {
 
 // ── IPC: dosya işlemleri ──
 ipcMain.handle("dialog:open", async () => {
-  const r = await dialog.showOpenDialog(win, {
+  const r0 = await dialog.showOpenDialog(win, {
     properties: ["openFile"],
     filters: [
       { name: "Markdown", extensions: ["md", "markdown", "mkd", "txt"] },
@@ -127,8 +175,9 @@ ipcMain.handle("dialog:open", async () => {
       { name: "SVG", extensions: ["svg"] },
     ],
   });
-  if (r.canceled || !r.filePaths[0]) return null;
-  return { path: r.filePaths[0], content: fs.readFileSync(r.filePaths[0], "utf8") };
+  if (r0.canceled || !r0.filePaths[0]) return null;
+  recentEkle(r0.filePaths[0]);
+  return { path: r0.filePaths[0], content: fs.readFileSync(r0.filePaths[0], "utf8") };
 });
 ipcMain.handle("dialog:saveas", async (_e, content) => {
   const r = await dialog.showSaveDialog(win, { defaultPath: "adsiz.md", filters: [{ name: "Markdown", extensions: ["md"] }] });
@@ -138,9 +187,25 @@ ipcMain.handle("dialog:saveas", async (_e, content) => {
 });
 ipcMain.handle("file:write", async (_e, { path: p, content }) => {
   fs.writeFileSync(p, content, "utf8");
+  recentEkle(p);
   return true;
 });
+ipcMain.handle("file:read", async (_e, p) => {
+  if (!fs.existsSync(p)) return null;
+  recentEkle(p);
+  return { path: p, content: fs.readFileSync(p, "utf8") };
+});
+ipcMain.handle("dialog:savehtml", async (_e, { content, name }) => {
+  const r = await dialog.showSaveDialog(win, {
+    defaultPath: (name || "belge").replace(/\.[^.]+$/, "") + ".html",
+    filters: [{ name: "HTML", extensions: ["html", "htm"] }],
+  });
+  if (r.canceled || !r.filePath) return null;
+  fs.writeFileSync(r.filePath, content, "utf8");
+  return r.filePath;
+});
+ipcMain.on("state:dirty", (_e, d) => { kirli = !!d; });
 
-app.whenReady().then(() => { installExamples(); createWindow(); });
+app.whenReady().then(() => { recentYükle(); installExamples(); createWindow(); });
 app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });
 app.on("activate", () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });

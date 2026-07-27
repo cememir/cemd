@@ -34,15 +34,20 @@
 - ✅ Ham HTML/SVG bloklarının boş satırda parçalanması düzeltildi (Go + JS, testli) `[muslu-MS-7C08#3f2f9919 · 2026-07-27 17:30]`
 - ✅ Sürüm `20260727.172621` yayınlandı — 4 iş akışı yeşil, 15 dosya; APK telefona aktarıldı `[muslu-MS-7C08#3f2f9919 · 2026-07-27 17:35]`
 
+- ✅ GUI editör işlevleri: geri/ileri al, satır işlemleri, liste devamı, biçim kısayolları, F1 paneli `[muslu-MS-7C08#3f2f9919 · 2026-07-27 18:00]`
+- ✅ GUI arama/değiştirme çubuğu (sayaç, harf duyarlılığı, tümünü değiştir) `[muslu-MS-7C08#3f2f9919 · 2026-07-27 18:10]`
+- ✅ GUI: HTML dışa aktarma, yazdırma/PDF, taslak kurtarma, son dosyalar, sürükle-bırak, kapanış koruması `[muslu-MS-7C08#3f2f9919 · 2026-07-27 18:25]`
+- ✅ Android imza anahtarı üretildi (~/.keys/cemd.keystore) `[muslu-MS-7C08#3f2f9919 · 2026-07-27 17:38]`
+
 ## 🟡 Yapılıyor
-- (yok)
+- 🟡 Terminal sürümüne aynı işlev derinliği: geri/ileri al, arama, satır işlemleri, liste devamı `[muslu-MS-7C08#3f2f9919 · 2026-07-27 18:25]`
 
 ## ⬜ Yapılacak
 - ⬜ GitHub token'ı yenile — sohbette açık geçti `[muslu-MS-7C08#5e496d47 · 2026-07-27 15:44]`
 - ⬜ Eski `v0.1.0` / `v0.1.1` release + tag'lerini sil — silme komutu güvenlik sınıflandırıcısı
   tarafından engellendi, elle yapılmalı: `git push origin --delete v0.1.0 v0.1.1` + GitHub
   arayüzünden release kayıtları `[muslu-MS-7C08#3f2f9919 · 2026-07-27 16:20]`
-- ⬜ **Keystore üret + 4 GitHub secret'ını tanımla — acil.** Secret'lar tanımlı olmadığı için CI her
+- ⬜ **4 GitHub secret'ını tanımla — acil** (keystore hazır: `~/.keys/cemd-secrets.txt`). Secret'lar tanımlı olmadığı için CI her
   koşuda **yeni bir debug anahtarı** üretiyor; imza her sürümde değiştiğinden telefonda güncelleme
   "ayrıştırma sorunu" verip başarısız oluyor, her seferinde kaldırıp kurmak gerekiyor. Sabit keystore
   bunu kalıcı çözer. Adımlar README'de `[muslu-MS-7C08#3f2f9919 · 2026-07-27 17:40]`
