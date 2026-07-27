@@ -14,6 +14,20 @@ gösterir. Tek statik binary — Linux, macOS ve Windows'ta kurulum gerektirmede
 - 🌗 Terminal temasına göre otomatik açık/koyu stil
 - 📦 Tek binary, bağımlılıksız — Linux / macOS / Windows (x86_64 + ARM64)
 
+## İndir (en son sürüm)
+
+Bağlantılar her zaman **en son sürümü** doğrudan indirir:
+
+| Platform | İndir |
+|----------|-------|
+| 🪟 Windows | [Kurulum (.exe)](https://github.com/cememir/cemd/releases/latest/download/cemd_win_setup.exe) · [Taşınabilir](https://github.com/cememir/cemd/releases/latest/download/cemd_win_portable.exe) |
+| 🍎 macOS | [.dmg](https://github.com/cememir/cemd/releases/latest/download/cemd_mac.dmg) |
+| 🐧 Linux | [.AppImage](https://github.com/cememir/cemd/releases/latest/download/cemd_linux.AppImage) · [.deb](https://github.com/cememir/cemd/releases/latest/download/cemd_linux.deb) |
+| 🤖 Android | [.apk](https://github.com/cememir/cemd/releases/latest/download/cemd.apk) |
+| ⌨️ Terminal (CLI) | [Linux x64](https://github.com/cememir/cemd/releases/latest/download/cemd_linux_amd64.tar.gz) · [Linux arm64](https://github.com/cememir/cemd/releases/latest/download/cemd_linux_arm64.tar.gz) · [macOS arm64](https://github.com/cememir/cemd/releases/latest/download/cemd_darwin_arm64.tar.gz) · [macOS x64](https://github.com/cememir/cemd/releases/latest/download/cemd_darwin_amd64.tar.gz) · [Windows x64](https://github.com/cememir/cemd/releases/latest/download/cemd_windows_amd64.zip) |
+
+> Sürüm numaraları tarih-saat biçimindedir: `YYYYMMDD.HHMMSS` (ör. `20260727.151621`).
+
 ## Kurulum
 
 ### Hazır binary (önerilen)
