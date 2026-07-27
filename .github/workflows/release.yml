@@ -1,27 +1,42 @@
 name: release
 
-# v* etiketi push edildiğinde tüm platformlar için binary üretip GitHub Release'e ekler.
+# Timestamp etiketinde (YYYYMMDD.HHMMSS) terminal sürümünü tüm platformlar için derler.
 on:
   push:
     tags:
-      - "v*"
+      - "[0-9]*"
 
 permissions:
   contents: write
 
 jobs:
-  goreleaser:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: actions/setup-go@v5
         with:
           go-version: "1.24"
-      - uses: goreleaser/goreleaser-action@v6
+      - name: Derle (tüm platformlar)
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          mkdir -p dist
+          build() {
+            goos=$1; goarch=$2; ext=$3
+            GOOS=$goos GOARCH=$goarch CGO_ENABLED=0 go build -ldflags "-s -w -X main.version=$TAG" -o "cemd$ext" .
+            if [ "$goos" = "windows" ]; then zip -q "dist/cemd_${goos}_${goarch}.zip" "cemd$ext"; else tar czf "dist/cemd_${goos}_${goarch}.tar.gz" "cemd$ext"; fi
+            rm -f "cemd$ext"
+          }
+          build linux   amd64 ""
+          build linux   arm64 ""
+          build darwin  amd64 ""
+          build darwin  arm64 ""
+          build windows amd64 ".exe"
+          build windows arm64 ".exe"
+          (cd dist && sha256sum * > checksums.txt)
+          ls -la dist
+      - uses: softprops/action-gh-release@v2
         with:
-          version: "~> v2"
-          args: release --clean
+          files: dist/*
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
