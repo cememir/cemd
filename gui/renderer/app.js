@@ -385,6 +385,77 @@ document.querySelector(".toolbar").addEventListener("click", (e) => {
   else if (a === "mode") cycleMode(); else if (a === "theme") toggleTheme();
   else if (a === "help") toggleHelp(true);
 });
+$("findbar").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  const a = b.dataset.act;
+  if (a === "findNext") findNext(false);
+  else if (a === "findPrev") findNext(true);
+  else if (a === "replOne") replaceOne();
+  else if (a === "replAll") replaceAll();
+  else if (a === "findClose") findClose();
+  else if (a === "findCase") { harfDuyarlı = !harfDuyarlı; b.setAttribute("aria-pressed", String(harfDuyarlı)); findCount(); }
+});
+$("findIn").addEventListener("input", findCount);
+$("findbar").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); findNext(e.shiftKey); }
+  else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); findClose(); }
+});
+/* ── Arama ve değiştirme ── */
+let harfDuyarlı = false;
+function findOpen(değiştir) {
+  const bar = $("findbar");
+  bar.hidden = false;
+  $("replIn").style.display = değiştir ? "" : "none";
+  const seçim = editor.value.slice(editor.selectionStart, editor.selectionEnd);
+  if (seçim && !seçim.includes("\n")) $("findIn").value = seçim;
+  $("findIn").focus(); $("findIn").select();
+  findCount();
+}
+function findClose() { $("findbar").hidden = true; editor.focus(); }
+const kaynak = () => (harfDuyarlı ? editor.value : editor.value.toLowerCase());
+const aranan = () => (harfDuyarlı ? $("findIn").value : $("findIn").value.toLowerCase());
+
+function findCount() {
+  const q = aranan(), v = kaynak(), el = $("findStat");
+  if (!q) return void (el.textContent = "");
+  let n = 0, i = v.indexOf(q);
+  while (i >= 0) { n++; i = v.indexOf(q, i + q.length); }
+  const sıra = n ? v.slice(0, editor.selectionStart).split(q).length : 0;
+  el.textContent = n ? `${Math.min(sıra + (editor.selectionStart === editor.selectionEnd ? 1 : 0), n)}/${n}` : "eşleşme yok";
+}
+function findNext(geri) {
+  const q = aranan(); if (!q) return;
+  const v = kaynak();
+  let i = geri
+    ? v.lastIndexOf(q, Math.max(0, editor.selectionStart - 1))
+    : v.indexOf(q, editor.selectionEnd);
+  if (i < 0) i = geri ? v.lastIndexOf(q) : v.indexOf(q); // başa/sona sar
+  if (i < 0) return findCount();
+  editor.focus();
+  editor.setSelectionRange(i, i + q.length);
+  findCount();
+}
+function replaceOne() {
+  const q = aranan();
+  const seçili = harfDuyarlı ? editor.value.slice(editor.selectionStart, editor.selectionEnd)
+    : editor.value.slice(editor.selectionStart, editor.selectionEnd).toLowerCase();
+  if (q && seçili === q) replaceRange(editor.selectionStart, editor.selectionEnd, $("replIn").value);
+  findNext(false);
+}
+function replaceAll() {
+  const q = $("findIn").value; if (!q) return;
+  const r = $("replIn").value, v = editor.value;
+  let out = "", i = 0, n = 0;
+  const hedef = harfDuyarlı ? v : v.toLowerCase(), ara = harfDuyarlı ? q : q.toLowerCase();
+  for (;;) {
+    const j = hedef.indexOf(ara, i);
+    if (j < 0) { out += v.slice(i); break; }
+    out += v.slice(i, j) + r; i = j + q.length; n++;
+  }
+  if (n) replaceRange(0, v.length, out, 0, 0); // tek geri al adımı
+  $("findStat").textContent = `${n} değişiklik`;
+}
+
 /* ── Kısayollar ── (tek kaynak: yardım paneli de bu tablodan üretilir) */
 const KISAYOLLAR = [
   ["Dosya", [
@@ -394,6 +465,9 @@ const KISAYOLLAR = [
     ["Ctrl+Shift+S", "Farklı kaydet", doSaveAs],
   ]],
   ["Düzenle", [
+    ["Ctrl+F", "Ara", () => findOpen(false)],
+    ["Ctrl+H", "Ara ve değiştir", () => findOpen(true)],
+    ["F3 / Shift+F3", "Sonraki / önceki eşleşme", null],
     ["Ctrl+Z", "Geri al", null],
     ["Ctrl+Shift+Z", "İleri al", null],
     ["Ctrl+X / C / V", "Kes / kopyala / yapıştır", null],
@@ -451,7 +525,8 @@ document.addEventListener("keydown", (e) => {
     e.preventDefault(); return moveLines(e.key === "ArrowUp" ? -1 : 1);
   }
   if (e.key === "F1") { e.preventDefault(); return toggleHelp(); }
-  if (e.key === "Escape") return toggleHelp(false);
+  if (e.key === "F3") { e.preventDefault(); return findNext(e.shiftKey); }
+  if (e.key === "Escape") { toggleHelp(false); if (!$("findbar").hidden) findClose(); return; }
   const f = KOMUTLAR.get(kombo(e));
   if (f) { e.preventDefault(); f(); }
 });

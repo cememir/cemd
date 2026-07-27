@@ -107,6 +107,8 @@ Tam liste uygulamada **F1** ile açılır (araç çubuğundaki **?** düğmesi d
 |---------|-------|
 | `Ctrl+N` / `Ctrl+O` / `Ctrl+S` / `Ctrl+Shift+S` | Yeni · Aç · Kaydet · Farklı kaydet |
 | `Ctrl+Z` / `Ctrl+Shift+Z` | Geri al · İleri al (biçimlendirme düğmeleri dahil) |
+| `Ctrl+F` / `Ctrl+H` | Ara · ara ve değiştir (sayaç, harf duyarlılığı, başa sarma) |
+| `F3` / `Shift+F3` | Sonraki · önceki eşleşme |
 | `Tab` / `Shift+Tab` | Girinti ekle / kaldır (çok satırlı seçimde toplu) |
 | `Alt+↑` / `Alt+↓` | Satırı yukarı / aşağı taşı |
 | `Ctrl+Shift+D` / `Ctrl+Shift+K` | Satırı çoğalt / sil |

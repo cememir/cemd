@@ -43,6 +43,19 @@
     <form method="dialog"><button>Kapat</button></form>
   </dialog>
 
+  <div class="findbar" id="findbar" hidden>
+    <input id="findIn" type="text" placeholder="Ara… (Enter: sonraki, Shift+Enter: önceki)" spellcheck="false">
+    <input id="replIn" type="text" placeholder="Değiştir…" spellcheck="false">
+    <button data-act="findCase" id="findCase" title="Büyük/küçük harf duyarlı">Aa</button>
+    <button data-act="findPrev" title="Önceki (Shift+F3)">↑</button>
+    <button data-act="findNext" title="Sonraki (F3)">↓</button>
+    <button data-act="replOne" title="Değiştir">Değiştir</button>
+    <button data-act="replAll" title="Tümünü değiştir">Tümü</button>
+    <span id="findStat" class="fname"></span>
+    <span class="spacer"></span>
+    <button data-act="findClose" title="Kapat (Esc)">✕</button>
+  </div>
+
   <div class="panes">
     <textarea id="editor" spellcheck="false" placeholder="# Markdown yaz…&#10;&#10;```mermaid&#10;graph TD; A-->B;&#10;```"></textarea>
     <div class="split"></div>

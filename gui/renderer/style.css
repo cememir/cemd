@@ -23,6 +23,13 @@ select#exSel{border:1px solid var(--line);background:var(--panel);color:var(--in
 select#exSel:hover{border-color:var(--accent);color:var(--accent)}
 .fname{color:var(--muted);font-size:.82rem}
 .fname .dot{color:var(--accent);font-weight:800}
+.findbar{display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--bar);
+  border-bottom:1px solid var(--line)}
+.findbar[hidden]{display:none}
+.findbar input{flex:0 1 260px;min-width:0;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+  border-radius:8px;padding:6px 10px;font-size:.85rem;outline:0}
+.findbar input:focus{border-color:var(--accent)}
+.findbar button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--code)}
 .panes{flex:1;display:flex;min-height:0}
 #editor{flex:1;min-width:0;border:0;outline:0;resize:none;padding:18px;background:var(--panel);color:var(--ink);
   font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;line-height:1.7;tab-size:2}
