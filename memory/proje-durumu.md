@@ -11,9 +11,11 @@ metadata:
 (Electron), Android (Capacitor). İlk tarih-saat sürümü `20260727.152620` etiketiyle tüm platformlar
 için çıktı; README'deki `releases/latest/download/...` linkleri çalışıyor.
 
-Geriye kalan işler **kozmetik veya opsiyonel**: uygulama ikonu (şu an varsayılan Electron ikonu),
-release-imzalı APK/AAB, iOS hedefi, eski `v0.1.0`/`v0.1.1` tag+release temizliği. Güncel liste ve
-oturum etiketleri [[TODO.md]] dosyasında.
+2026-07-27 16:20'de ikon zinciri, imzalı Android (APK+AAB) desteği ve iOS hedefi de eklendi —
+kod tarafında TODO boşaldı. Kalan maddeler **kod değil, hesap/ortam işi**: GitHub token yenileme,
+eski `v0.1.0`/`v0.1.1` tag+release temizliği (silme komutu güvenlik sınıflandırıcısınca engellendi,
+elle yapılmalı), keystore + 4 GitHub secret'ının tanımlanması, ilk iOS derlemesinin doğrulanması.
+Güncel liste ve oturum etiketleri [[TODO.md]] dosyasında.
 
 **Why:** Yeni oturumda "ne eksik" diye tüm depoyu taramak token israfı; ana iskelet bitti, sıfırdan
 keşif gerekmiyor.
