@@ -33,18 +33,113 @@ const PURIFY = {
     "rotate", "keySplines", "restart", "fill", "class", "id", "style", "transform"],
 };
 
-let mid = 0;
-async function render() {
-  const html = DOMPurify.sanitize(marked.parse(editor.value), PURIFY);
-  preview.innerHTML = html;
-  // mermaid diyagramlarını çiz
-  const blocks = preview.querySelectorAll("pre.mermaid");
-  if (blocks.length) {
-    mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme: mermaidTheme() });
-    try { await mermaid.run({ nodes: blocks }); } catch (e) { /* hatalı diyagram: metin kalır */ }
+/* ── Blok ayrıştırma ──
+   Kaynak, üst düzey Markdown bloklarına bölünür ve her blok ayrı render edilip
+   <div class="blk" data-line="N"> içine sarılır. Bu sayede kaynak satır ile
+   önizlemedeki karşılığı arasında birebir eşleme kurulabiliyor. */
+const listRe = /^\s*([-*+]|\d+[.)])\s/;
+const fenceRe = /^(```|~~~)/;
+const linkDefRe = /^\s*\[[^\]]+\]:\s/;
+const fenceOf = (line) => (line.trim().match(fenceRe) || [])[0] || "";
+
+function splitBlocks(lines) {
+  const bs = [];
+  for (let i = 0; i < lines.length;) {
+    while (i < lines.length && !lines[i].trim()) i++;
+    if (i >= lines.length) break;
+    const start = i, f = fenceOf(lines[i]);
+    if (f) {
+      for (i++; i < lines.length && fenceOf(lines[i]) !== f; i++);
+      if (i < lines.length) i++; // kapanış çiti
+    } else {
+      while (i < lines.length && lines[i].trim()) i++;
+    }
+    bs.push({ start, end: i - 1 });
   }
+  // tek boş satırla ayrılmış ardışık liste blokları → tek blok
+  const out = [];
+  for (const b of bs) {
+    const p = out[out.length - 1];
+    if (p && b.start - p.end === 2 && listRe.test(lines[p.start]) && listRe.test(lines[b.start])) { p.end = b.end; continue; }
+    out.push(b);
+  }
+  return out;
+}
+
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/* Editördeki blok başlarının piksel konumları, gizli bir ayna katmanla ölçülür
+   (textarea satır sarması nedeniyle satır × satır-yüksekliği hesabı yanıltır). */
+let mirror, tops = [], lastBlocks = [], lastLines = [];
+function buildMirror(blocks, lines) {
+  if (!mirror) { mirror = document.createElement("div"); mirror.id = "mirror"; document.body.appendChild(mirror); }
+  const cs = getComputedStyle(editor);
+  for (const p of ["fontFamily", "fontSize", "fontWeight", "lineHeight", "letterSpacing", "padding", "tabSize"]) mirror.style[p] = cs[p];
+  mirror.style.width = editor.clientWidth + "px";
+  let html = "", cur = 0;
+  blocks.forEach((b, k) => {
+    if (b.start > cur) html += esc(lines.slice(cur, b.start).join("\n")) + "\n";
+    html += `<span data-i="${k}">${esc(lines.slice(b.start, b.end + 1).join("\n"))}\n</span>`;
+    cur = b.end + 1;
+  });
+  mirror.innerHTML = html;
+  tops = [...mirror.querySelectorAll("span")].map((s) => s.offsetTop);
+}
+
+async function render() {
+  const lines = editor.value.split("\n");
+  const blocks = splitBlocks(lines).filter((b) => {
+    // yalnız bağlantı tanımı içeren bloklar görünmez; tanımlar her bloğa eklenir
+    for (let i = b.start; i <= b.end; i++) if (lines[i].trim() && !linkDefRe.test(lines[i])) return true;
+    return false;
+  });
+  const defs = lines.filter((l) => linkDefRe.test(l)).join("\n");
+  let html = "";
+  for (const b of blocks) {
+    const src = lines.slice(b.start, b.end + 1).join("\n");
+    html += `<div class="blk" data-line="${b.start}">` + marked.parse(defs ? src + "\n\n" + defs : src) + "</div>";
+  }
+  preview.innerHTML = DOMPurify.sanitize(html, PURIFY);
+  // mermaid diyagramlarını çiz
+  const diagrams = preview.querySelectorAll("pre.mermaid");
+  if (diagrams.length) {
+    mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme: mermaidTheme() });
+    try { await mermaid.run({ nodes: diagrams }); } catch (e) { /* hatalı diyagram: metin kalır */ }
+  }
+  lastBlocks = blocks; lastLines = lines;
+  buildMirror(blocks, lines);
   updateStatus();
 }
+
+/* ── İki pano arasında satır senkronlu kaydırma ── */
+let syncing = 0;
+function syncScroll(from) {
+  if (document.body.dataset.mode !== "split" || (syncing && syncing !== from)) return;
+  const els = [...preview.querySelectorAll(".blk")];
+  const n = Math.min(els.length, tops.length);
+  if (!n) return;
+  syncing = from;
+  const edEnd = mirror.offsetHeight, pvEnd = preview.scrollHeight;
+  if (from === 1) { // editör → önizleme
+    const st = editor.scrollTop;
+    let k = 0; while (k + 1 < n && tops[k + 1] <= st) k++;
+    const a = tops[k], b = k + 1 < n ? tops[k + 1] : edEnd;
+    const frac = b > a ? (st - a) / (b - a) : 0;
+    const ea = els[k].offsetTop, eb = k + 1 < n ? els[k + 1].offsetTop : pvEnd;
+    preview.scrollTop = ea + frac * (eb - ea);
+  } else {          // önizleme → editör
+    const st = preview.scrollTop;
+    let k = 0; while (k + 1 < n && els[k + 1].offsetTop <= st) k++;
+    const ea = els[k].offsetTop, eb = k + 1 < n ? els[k + 1].offsetTop : pvEnd;
+    const frac = eb > ea ? (st - ea) / (eb - ea) : 0;
+    const a = tops[k], b = k + 1 < n ? tops[k + 1] : edEnd;
+    editor.scrollTop = a + frac * (b - a);
+  }
+  requestAnimationFrame(() => { syncing = 0; });
+}
+editor.addEventListener("scroll", () => syncScroll(1));
+preview.addEventListener("scroll", () => syncScroll(2));
+addEventListener("resize", () => { if (lastBlocks.length) buildMirror(lastBlocks, lastLines); });
 function updateStatus() {
   const v = editor.value;
   $("stWords").textContent = (v.trim().match(/\S+/g) || []).length + " kelime";

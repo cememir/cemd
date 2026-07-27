@@ -24,7 +24,11 @@ button:hover{border-color:var(--accent);color:var(--accent)}
 #editor{flex:1;min-width:0;border:0;outline:0;resize:none;padding:18px;background:var(--panel);color:var(--ink);
   font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;line-height:1.7;tab-size:2}
 .split{width:1px;background:var(--line)}
-#preview{flex:1;min-width:0;overflow:auto;padding:22px 28px;background:var(--bg)}
+#preview{flex:1;min-width:0;overflow:auto;padding:22px 28px;background:var(--bg);position:relative}
+/* editör satır konumlarını ölçmek için gizli ayna katman (senkron kaydırma) */
+#mirror{position:absolute;top:0;left:-99999px;visibility:hidden;pointer-events:none;border:0;
+  box-sizing:border-box;white-space:pre-wrap;overflow-wrap:break-word;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 body[data-mode="edit"] #preview,body[data-mode="edit"] .split{display:none}
 body[data-mode="view"] #editor,body[data-mode="view"] .split{display:none}
 .status{display:flex;gap:16px;padding:5px 12px;background:var(--bar);border-top:1px solid var(--line);
