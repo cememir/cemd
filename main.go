@@ -14,7 +14,8 @@ import (
 	"github.com/charmbracelet/lipgloss"
 )
 
-const version = "0.1.1"
+// version derleme sırasında ldflags ile ayarlanır: -X main.version=<etiket>
+var version = "dev"
 
 type mode int
 
