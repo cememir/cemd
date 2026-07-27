@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld("cemd", {
   write: (path, content) => ipcRenderer.invoke("file:write", { path, content }),
   read: (path) => ipcRenderer.invoke("file:read", path),
   setDirty: (d) => ipcRenderer.send("state:dirty", d),
+  version: () => ipcRenderer.invoke("app:version"),
   // ana süreçten gelen olaylar
   onOpen: (cb) => ipcRenderer.on("file:open", (_e, data) => cb(data)),
   onMenu: (cb) => {

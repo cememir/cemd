@@ -212,6 +212,7 @@ ipcMain.handle("dialog:savehtml", async (_e, { content, name }) => {
   return r.filePath;
 });
 ipcMain.on("state:dirty", (_e, d) => { kirli = !!d; });
+ipcMain.handle("app:version", async () => sürüm());
 
 app.whenReady().then(() => { recentYükle(); installExamples(); createWindow(); });
 app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });

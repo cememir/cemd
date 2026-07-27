@@ -604,6 +604,11 @@ document.addEventListener("keydown", (e) => {
 });
 
 /* ── Kısayol yardımı ── */
+// Sürüm CI'da version.json'a yazılır; burada ana süreçten okunur (Android/web'de boş kalır).
+async function sürümüGöster() {
+  if (!isElectron || !window.cemd.version) return;
+  try { $("appVer").textContent = "sürüm " + (await window.cemd.version()); } catch (e) { /* önemsiz */ }
+}
 function toggleHelp(göster) {
   const d = $("help");
   const aç = göster ?? !d.open;
@@ -634,6 +639,7 @@ if (isElectron) {
   const th = localStorage.getItem("cemd:theme"); if (th) document.documentElement.setAttribute("data-theme", th);
   const md = localStorage.getItem("cemd:mode"); if (md) setMode(md);
   initExamples();
+  sürümüGöster();
   if (!curPath) taslakYükle();
   editor.value = "# Merhaba 👋\n\ncemd — canlı önizlemeli Markdown editörü.\n\n## Mermaid diyagramı\n\n```mermaid\ngraph LR;\n  A[Yaz] --> B[Önizle];\n  B --> C{Beğendin mi?};\n  C -->|Evet| D[Kaydet];\n  C -->|Hayır| A;\n```\n\n## Animasyonlu SVG\n\n<svg width=\"120\" height=\"120\" viewBox=\"0 0 120 120\">\n  <circle cx=\"60\" cy=\"60\" r=\"20\" fill=\"#8b83ff\">\n    <animate attributeName=\"r\" values=\"20;45;20\" dur=\"2s\" repeatCount=\"indefinite\"/>\n    <animate attributeName=\"opacity\" values=\"1;.3;1\" dur=\"2s\" repeatCount=\"indefinite\"/>\n  </circle>\n</svg>\n\n- Liste, **kalın**, *italik*, `kod`\n- Tablo, alıntı, bağlantı desteği\n";
   render();
