@@ -1,0 +1,5 @@
+/cemd
+/cemd.exe
+/dist/
+*.out
+*.test
