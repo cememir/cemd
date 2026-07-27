@@ -19,9 +19,13 @@
     <button data-fmt="h" title="Başlık">H</button>
     <button data-fmt="link" title="Bağlantı">🔗</button>
     <button data-fmt="code" title="Kod">&lt;/&gt;</button>
-    <button data-fmt="quote" title="Alıntı">❝</button>
-    <button data-fmt="ul" title="Liste">•</button>
-    <button data-fmt="mermaid" title="Mermaid diyagramı">◆</button>
+    <button data-fmt="strike" title="Üstü çizili (Ctrl+Shift+X)"><s>S</s></button>
+    <button data-fmt="quote" title="Alıntı (Ctrl+Shift+Q)">❝</button>
+    <button data-fmt="ul" title="Madde listesi (Ctrl+Shift+L)">•</button>
+    <button data-fmt="ol" title="Numaralı liste (Ctrl+Shift+O)">1.</button>
+    <button data-fmt="task" title="Görev listesi (Ctrl+Shift+G)">☑</button>
+    <button data-fmt="table" title="Tablo (Ctrl+Shift+T)">▦</button>
+    <button data-fmt="mermaid" title="Mermaid diyagramı (Ctrl+Shift+M)">◆</button>
     <span class="sep"></span>
     <select id="exSel" title="Örnek dosyalar">
       <option value="">Örnekler…</option>
@@ -30,7 +34,14 @@
     <span class="fname" id="fname">adsız.md</span>
     <button data-act="mode" id="modeBtn" title="Görünüm (Ctrl+1/2/3)">Bölünmüş</button>
     <button data-act="theme" title="Tema (Ctrl+D)">◐</button>
+    <button data-act="help" title="Kısayollar (F1)">?</button>
   </div>
+
+  <dialog id="help">
+    <h2>cemd — kısayollar</h2>
+    <div class="body"></div>
+    <form method="dialog"><button>Kapat</button></form>
+  </dialog>
 
   <div class="panes">
     <textarea id="editor" spellcheck="false" placeholder="# Markdown yaz…&#10;&#10;```mermaid&#10;graph TD; A-->B;&#10;```"></textarea>

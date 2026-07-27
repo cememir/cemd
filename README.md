@@ -100,6 +100,25 @@ npm start          # geliştirme
 npm run dist       # bu platform için paket üret (installer)
 ```
 
+### GUI kısayolları
+Tam liste uygulamada **F1** ile açılır (araç çubuğundaki **?** düğmesi de aynısını açar).
+
+| Kısayol | İşlev |
+|---------|-------|
+| `Ctrl+N` / `Ctrl+O` / `Ctrl+S` / `Ctrl+Shift+S` | Yeni · Aç · Kaydet · Farklı kaydet |
+| `Ctrl+Z` / `Ctrl+Shift+Z` | Geri al · İleri al (biçimlendirme düğmeleri dahil) |
+| `Tab` / `Shift+Tab` | Girinti ekle / kaldır (çok satırlı seçimde toplu) |
+| `Alt+↑` / `Alt+↓` | Satırı yukarı / aşağı taşı |
+| `Ctrl+Shift+D` / `Ctrl+Shift+K` | Satırı çoğalt / sil |
+| `Enter` | Liste, görev ve alıntı maddelerini sürdürür (numaralı listede sayaç artar) |
+| `Ctrl+B` / `Ctrl+I` / `Ctrl+` `` ` `` / `Ctrl+Shift+X` | Kalın · italik · kod · üstü çizili (ikinci basışta kalkar) |
+| `Ctrl+K` / `Ctrl+Shift+I` | Bağlantı · görsel |
+| `Ctrl+Alt+1…6` / `Ctrl+Alt+0` | Başlık seviyesi · başlığı kaldır |
+| `Ctrl+Shift+L / O / G / Q` | Madde · numaralı · görev listesi · alıntı |
+| `Ctrl+Shift+T / C / M / H` | Tablo · kod bloğu · mermaid · yatay çizgi |
+| `Ctrl+1` / `Ctrl+2` / `Ctrl+3` | Bölünmüş · düzenle · önizleme |
+| `Ctrl+D` / `F1` | Tema · kısayol yardımı |
+
 ### Tüm platformlar
 GUI, tek bir web tabanlı çekirdekten tüm platformlara paketlenir (GitHub Actions ile):
 

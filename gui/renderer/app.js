@@ -249,18 +249,121 @@ function doNew() {
   curPath = null; fileName = "adsız.md"; editor.value = ""; dirty = false; render(); editor.focus();
 }
 
-/* ── Biçimlendirme ── */
-function wrap(a, b) { b = b ?? a; const s = editor.selectionStart, e = editor.selectionEnd, v = editor.value;
-  editor.value = v.slice(0, s) + a + v.slice(s, e) + b + v.slice(e);
-  editor.selectionStart = s + a.length; editor.selectionEnd = e + a.length; editor.focus(); schedule(); }
-function prefix(p) { const s = editor.selectionStart, v = editor.value, ls = v.lastIndexOf("\n", s - 1) + 1;
-  editor.value = v.slice(0, ls) + p + v.slice(ls); editor.selectionStart = editor.selectionEnd = s + p.length; editor.focus(); schedule(); }
-function insert(txt) { const s = editor.selectionStart, v = editor.value;
-  editor.value = v.slice(0, s) + txt + v.slice(s); editor.selectionStart = editor.selectionEnd = s + txt.length; editor.focus(); schedule(); }
+/* ── Düzenleme çekirdeği ──
+   Tüm değişiklikler execCommand("insertText") ile yapılır: tarayıcının kendi geri/ileri al
+   yığını korunur, böylece biçimlendirme düğmeleri de Ctrl+Z ile geri alınabilir.
+   (editor.value'ya doğrudan yazmak bu yığını siler.) */
+function replaceRange(from, to, text, selFrom, selTo) {
+  editor.focus();
+  editor.setSelectionRange(from, to);
+  if (!document.execCommand("insertText", false, text)) { // yedek yol
+    const v = editor.value;
+    editor.value = v.slice(0, from) + text + v.slice(to);
+  }
+  if (selFrom != null) editor.setSelectionRange(selFrom, selTo ?? selFrom);
+  schedule();
+}
+const insert = (txt) => replaceRange(editor.selectionStart, editor.selectionEnd, txt);
+
+// seçimi a…b ile sarar; zaten sarılıysa sarmalı kaldırır (aç/kapa)
+function wrap(a, b) {
+  b = b ?? a;
+  const s = editor.selectionStart, e = editor.selectionEnd, v = editor.value;
+  if (v.slice(s - a.length, s) === a && v.slice(e, e + b.length) === b) {
+    return replaceRange(s - a.length, e + b.length, v.slice(s, e), s - a.length, e - a.length);
+  }
+  replaceRange(s, e, a + v.slice(s, e) + b, s + a.length, e + a.length);
+}
+
+// imlecin bulunduğu satırların [başlangıç, bitiş] karakter aralığı
+function lineRange(from = editor.selectionStart, to = editor.selectionEnd) {
+  const v = editor.value;
+  return [v.lastIndexOf("\n", from - 1) + 1, (v.indexOf("\n", to) + 1 || v.length + 1) - 1];
+}
+
+// seçili satırların her birine önek ekler/kaldırır (aç/kapa)
+function prefix(p) {
+  const [ls, le] = lineRange(), v = editor.value;
+  const lines = v.slice(ls, le).split("\n");
+  const varMi = lines.every((l) => l.startsWith(p));
+  const yeni = lines.map((l) => (varMi ? l.slice(p.length) : p + l)).join("\n");
+  replaceRange(ls, le, yeni, ls, ls + yeni.length);
+}
+
+// başlık seviyesi: mevcut # işaretlerini n tanesiyle değiştirir (n=0 → başlığı kaldır)
+function heading(n) {
+  const [ls, le] = lineRange(), v = editor.value;
+  const gövde = v.slice(ls, le).replace(/^#{1,6}\s*/, "");
+  const yeni = (n ? "#".repeat(n) + " " : "") + gövde;
+  replaceRange(ls, le, yeni, ls + yeni.length);
+}
+
+/* ── Satır işlemleri ── */
+function moveLines(yön) {
+  const v = editor.value, [ls, le] = lineRange();
+  if (yön < 0 && ls === 0) return;
+  if (yön > 0 && le >= v.length) return;
+  const blok = v.slice(ls, le);
+  if (yön < 0) {
+    const öncekiBaş = v.lastIndexOf("\n", ls - 2) + 1;
+    const önceki = v.slice(öncekiBaş, ls - 1);
+    replaceRange(öncekiBaş, le, blok + "\n" + önceki, öncekiBaş, öncekiBaş + blok.length);
+  } else {
+    const sonrakiSon = (v.indexOf("\n", le + 1) + 1 || v.length + 1) - 1;
+    const sonraki = v.slice(le + 1, sonrakiSon);
+    replaceRange(ls, sonrakiSon, sonraki + "\n" + blok, ls + sonraki.length + 1, ls + sonraki.length + 1 + blok.length);
+  }
+}
+function duplicateLines() {
+  const [ls, le] = lineRange(), blok = editor.value.slice(ls, le);
+  replaceRange(le, le, "\n" + blok, le + 1 + blok.length);
+}
+function deleteLines() {
+  const v = editor.value, [ls, le] = lineRange();
+  replaceRange(ls, Math.min(le + 1, v.length), "", ls);
+}
+
+/* Tab / Shift+Tab: seçim tek satırdaysa girinti karakteri, çok satırdaysa toplu girinti */
+function indent(geri) {
+  const s = editor.selectionStart, e = editor.selectionEnd;
+  if (!geri && s === e) return insert("  ");
+  const [ls, le] = lineRange(), v = editor.value;
+  const lines = v.slice(ls, le).split("\n");
+  const yeni = lines.map((l) => (geri ? l.replace(/^ {1,2}/, "") : "  " + l)).join("\n");
+  replaceRange(ls, le, yeni, ls, ls + yeni.length);
+}
+
+/* Enter: liste / alıntı / görev maddelerini otomatik sürdür, boş maddede işareti kaldır */
+const madde = /^(\s*)(?:([-*+])\s+(\[[ xX]\]\s+)?|(\d+)([.)])\s+|(>)\s?)/;
+function enterDevam(e) {
+  const v = editor.value, s = editor.selectionStart;
+  if (s !== editor.selectionEnd) return false;
+  const ls = v.lastIndexOf("\n", s - 1) + 1;
+  const satır = v.slice(ls, s);
+  const m = madde.exec(satır);
+  if (!m) return false;
+  const işaret = m[0];
+  if (satır.trim() === işaret.trim()) { // boş madde → işareti sil
+    e.preventDefault();
+    replaceRange(ls, s, "", ls);
+    return true;
+  }
+  e.preventDefault();
+  let yeni = işaret;
+  if (m[4]) yeni = m[1] + (parseInt(m[4], 10) + 1) + m[5] + " ";      // numaralı liste sayacı
+  else if (m[3]) yeni = m[1] + m[2] + " [ ] ";                        // görev listesi
+  insert("\n" + yeni);
+  return true;
+}
+
+const TABLO = "\n| Başlık | Başlık |\n|--------|--------|\n| hücre | hücre |\n";
 const fmt = {
   bold: () => wrap("**"), italic: () => wrap("*"), code: () => wrap("`"),
-  h: () => prefix("## "), quote: () => prefix("> "), ul: () => prefix("- "),
+  strike: () => wrap("~~"), h: () => heading(2), quote: () => prefix("> "), ul: () => prefix("- "),
+  ol: () => prefix("1. "), task: () => prefix("- [ ] "), hr: () => insert("\n---\n"),
+  table: () => insert(TABLO), image: () => wrap("![", "](https://)"),
   link: () => wrap("[", "](https://)"),
+  codeblock: () => insert("\n```\n\n```\n"),
   mermaid: () => insert("\n```mermaid\ngraph TD;\n  A[Başla] --> B{Karar};\n  B -->|Evet| C[Tamam];\n  B -->|Hayır| A;\n```\n"),
 };
 
@@ -280,23 +383,93 @@ document.querySelector(".toolbar").addEventListener("click", (e) => {
   const a = b.dataset.act;
   if (a === "new") doNew(); else if (a === "open") doOpen(); else if (a === "save") doSave();
   else if (a === "mode") cycleMode(); else if (a === "theme") toggleTheme();
+  else if (a === "help") toggleHelp(true);
 });
-editor.addEventListener("keydown", (e) => {
-  if (e.key === "Tab") { e.preventDefault(); insert("  "); }
-});
+/* ── Kısayollar ── (tek kaynak: yardım paneli de bu tablodan üretilir) */
+const KISAYOLLAR = [
+  ["Dosya", [
+    ["Ctrl+N", "Yeni", doNew],
+    ["Ctrl+O", "Aç", doOpen],
+    ["Ctrl+S", "Kaydet", doSave],
+    ["Ctrl+Shift+S", "Farklı kaydet", doSaveAs],
+  ]],
+  ["Düzenle", [
+    ["Ctrl+Z", "Geri al", null],
+    ["Ctrl+Shift+Z", "İleri al", null],
+    ["Ctrl+X / C / V", "Kes / kopyala / yapıştır", null],
+    ["Tab / Shift+Tab", "Girinti ekle / kaldır", null],
+    ["Alt+↑ / Alt+↓", "Satırı yukarı / aşağı taşı", null],
+    ["Ctrl+Shift+D", "Satırı çoğalt", duplicateLines],
+    ["Ctrl+Shift+K", "Satırı sil", deleteLines],
+    ["Enter", "Liste / alıntı maddesini sürdür", null],
+  ]],
+  ["Biçim", [
+    ["Ctrl+B", "Kalın", () => fmt.bold()],
+    ["Ctrl+I", "İtalik", () => fmt.italic()],
+    ["Ctrl+`", "Satır içi kod", () => fmt.code()],
+    ["Ctrl+Shift+X", "Üstü çizili", () => fmt.strike()],
+    ["Ctrl+K", "Bağlantı", () => fmt.link()],
+    ["Ctrl+Shift+I", "Görsel", () => fmt.image()],
+    ["Ctrl+Alt+1…6", "Başlık seviyesi", null],
+    ["Ctrl+Alt+0", "Başlığı kaldır", () => heading(0)],
+    ["Ctrl+Shift+L", "Madde listesi", () => fmt.ul()],
+    ["Ctrl+Shift+O", "Numaralı liste", () => fmt.ol()],
+    ["Ctrl+Shift+G", "Görev listesi", () => fmt.task()],
+    ["Ctrl+Shift+Q", "Alıntı", () => fmt.quote()],
+    ["Ctrl+Shift+T", "Tablo ekle", () => fmt.table()],
+    ["Ctrl+Shift+C", "Kod bloğu", () => fmt.codeblock()],
+    ["Ctrl+Shift+M", "Mermaid diyagramı", () => fmt.mermaid()],
+    ["Ctrl+Shift+H", "Yatay çizgi", () => fmt.hr()],
+  ]],
+  ["Görünüm", [
+    ["Ctrl+1 / 2 / 3", "Bölünmüş / düzenle / önizleme", null],
+    ["Ctrl+D", "Tema değiştir", toggleTheme],
+    ["F1", "Bu yardım", () => toggleHelp()],
+  ]],
+];
+const KOMUTLAR = new Map();
+for (const [, grup] of KISAYOLLAR) for (const [k, , f] of grup) if (f) KOMUTLAR.set(k, f);
+KOMUTLAR.set("Ctrl+1", () => setMode("split"));
+KOMUTLAR.set("Ctrl+2", () => setMode("edit"));
+KOMUTLAR.set("Ctrl+3", () => setMode("view"));
+for (let n = 0; n <= 6; n++) KOMUTLAR.set(`Ctrl+Alt+${n}`, () => heading(n));
+
+function kombo(e) {
+  const p = [];
+  if (e.ctrlKey || e.metaKey) p.push("Ctrl");
+  if (e.altKey) p.push("Alt");
+  if (e.shiftKey) p.push("Shift");
+  p.push(e.key.length === 1 ? e.key.toUpperCase() : e.key);
+  return p.join("+");
+}
+
 document.addEventListener("keydown", (e) => {
-  if (!(e.ctrlKey || e.metaKey)) return;
-  const k = e.key.toLowerCase();
-  if (k === "s") { e.preventDefault(); e.shiftKey ? doSaveAs() : doSave(); }
-  else if (k === "o") { e.preventDefault(); doOpen(); }
-  else if (k === "n") { e.preventDefault(); doNew(); }
-  else if (k === "b") { e.preventDefault(); fmt.bold(); }
-  else if (k === "i") { e.preventDefault(); fmt.italic(); }
-  else if (k === "d") { e.preventDefault(); toggleTheme(); }
-  else if (k === "1") { e.preventDefault(); setMode("split"); }
-  else if (k === "2") { e.preventDefault(); setMode("edit"); }
-  else if (k === "3") { e.preventDefault(); setMode("view"); }
+  const editörde = document.activeElement === editor;
+  if (editörde && e.key === "Tab") { e.preventDefault(); return indent(e.shiftKey); }
+  if (editörde && e.key === "Enter" && !e.ctrlKey && !e.metaKey && !e.altKey && enterDevam(e)) return;
+  if (e.altKey && !e.ctrlKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+    e.preventDefault(); return moveLines(e.key === "ArrowUp" ? -1 : 1);
+  }
+  if (e.key === "F1") { e.preventDefault(); return toggleHelp(); }
+  if (e.key === "Escape") return toggleHelp(false);
+  const f = KOMUTLAR.get(kombo(e));
+  if (f) { e.preventDefault(); f(); }
 });
+
+/* ── Kısayol yardımı ── */
+function toggleHelp(göster) {
+  const d = $("help");
+  const aç = göster ?? !d.open;
+  if (!aç) return d.open && d.close();
+  if (!d.dataset.dolu) {
+    d.querySelector(".body").innerHTML = KISAYOLLAR.map(([ad, grup]) =>
+      `<section><h3>${ad}</h3><table>` +
+      grup.map(([k, aç2]) => `<tr><td><kbd>${k.replace(/</g, "&lt;")}</kbd></td><td>${aç2}</td></tr>`).join("") +
+      `</table></section>`).join("");
+    d.dataset.dolu = "1";
+  }
+  d.showModal();
+}
 
 /* ana süreçten (yalnızca Electron) */
 if (isElectron) {
