@@ -14,7 +14,7 @@ import (
 	"github.com/charmbracelet/lipgloss"
 )
 
-const version = "0.1.0"
+const version = "0.1.1"
 
 type mode int
 

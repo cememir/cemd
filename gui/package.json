@@ -1,7 +1,7 @@
 {
   "name": "cemd-gui",
   "productName": "cemd",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Çok platformlu Markdown editörü — canlı önizleme, mermaid ve animasyonlu SVG",
   "main": "main.js",
   "author": "cememir",
