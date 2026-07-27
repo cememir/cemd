@@ -81,6 +81,27 @@ cd gui/assets && convert -background none icon.svg -resize 1024x1024 icon.png &&
 > gerekiyorsa `-sparse-color barycentric` ile arka planı ayrı üretip glif'i üstüne bindir.
 > `-rotate 45` + crop yöntemi köşeleri kırpar — kullanma.
 
+## GUI'yi test etme
+
+Renderer'ın birim testi yok; doğrulama **gerçek Electron oturumunda** yapılır — ekranı meşgul
+etmeden, `xvfb-run` altında:
+
+```bash
+cd gui && timeout 120 xvfb-run -a npx --no-install electron /yol/test.js
+```
+
+`test.js` bir `BrowserWindow` açar (`show: false`), `renderer/index.html` yükler ve
+`webContents.executeJavaScript(...)` ile sayfadaki gerçek fonksiyonları çağırıp sonucu yazdırır.
+Ölçüm gerektiren şeyler (kaydırma hizası, blok sayısı, sanitizasyondan geçen SVG etiketleri)
+ancak böyle doğrulanabiliyor. Bu yöntemle yakalanan gerçek hatalar: SVG bloklarının boş satırda
+parçalanması, `mpath` etiketinin sanitizasyonda düşmesi.
+
+> Testte döngü içinde kaydırma senkronu ölçüyorsan her adımda `requestAnimationFrame`'i bekle —
+> senkron JS döngüsünde rAF hiç çalışmaz, geri besleme koruması açık kalır ve ölçüm yanıltır.
+
+Go tarafında saf fonksiyonlar (`splitBlocks`, `nextMarker`, `findFrom`, satır işlemleri)
+`main_test.go` ile test edilir: `go test ./...`.
+
 ## Android imzalama
 
 CI, `ANDROID_KEYSTORE_BASE64` secret'ı **tanımlıysa** imzalı APK + AAB üretir (`assembleRelease

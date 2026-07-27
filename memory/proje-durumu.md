@@ -20,6 +20,12 @@ elle yapılmalı), keystore + 4 GitHub secret'ının tanımlanması.
 iOS derlemesi CI'da **çalışıyor**, cihazda denenmedi). Keystore secret'ları tanımlı olmadığı için
 `cemd.aab` henüz üretilmiyor, Android debug APK'ya düşüyor.
 
+2026-07-27 18:50: her iki sürüm de "tam editör" seviyesine çıkarıldı — geri/ileri al, arama
+(GUI'de değiştirme dahil), satır taşıma/çoğaltma/silme, liste maddelerinin otomatik devamı,
+başlık/tablo/görev kısayolları, HTML dışa aktarma + PDF yazdırma, taslak kurtarma, son dosyalar,
+sürükle-bırak, kapanış koruması, F1 kısayol paneli. Android imza anahtarı `~/.keys/cemd.keystore`
+altında üretildi (parola `~/.keys/cemd-secrets.txt`); **4 GitHub secret'ı hâlâ tanımlanmadı**.
+
 **Bilinen tuzak:** Secret'sız CI her koşuda yeni bir "Android Debug" sertifikası üretiyor
 (`20260727.172621` APK'sının sertifikası derleme anında, 17:28'de oluşmuş). İmza her sürümde
 değiştiği için telefonda üzerine güncelleme "ayrıştırma sorunu" verip başarısız oluyor —
