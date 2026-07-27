@@ -64,6 +64,29 @@ cemd notlar.md    # dosyayı aç
 | `Ctrl+G` / `F1` | Yardım |
 | `Ctrl+Q` / `Ctrl+C` | Çık |
 
+## Örnek dosyalar
+
+Uygulama dört örnek dosyayla birlikte gelir:
+
+| Dosya | İçerik |
+|-------|--------|
+| `ornek.md` | Markdown öğelerinin tamamı (başlık, tablo, liste, kod, alıntı, bağlantı tanımı) |
+| `mermaid.md` | Akış, sıra, durum, pasta ve zaman çizelgesi diyagramları |
+| `diyagram.mmd` | Saf mermaid kaynağı — açılırken otomatik olarak mermaid çitine sarılır |
+| `animasyon.svg` | SMIL animasyonlu SVG (nabız, dönme, yol boyunca hareket) |
+
+- **Masaüstü:** ilk açılışta `Belgeler/cemd-örnekler` klasörüne kopyalanır
+  (var olan dosyaların üzerine yazılmaz). Menü: **Dosya → Örnek Dosyalar Klasörü**.
+- **Her platformda:** araç çubuğundaki **Örnekler…** listesinden doğrudan açılır — Android ve
+  web dahil, dosya sistemi gerekmez.
+- `.mmd` / `.svg` dosyaları Markdown'a dönüştürülerek açılır ve **yeni tampon** olarak
+  işaretlenir; kaydetmek özgün dosyanın üzerine yazmaz, "Farklı Kaydet"e düşer.
+
+Örnekleri değiştirdikten sonra gömülü kopyayı yenile:
+```bash
+cd gui && npm run examples     # examples/ → renderer/examples.js
+```
+
 ## Masaüstü GUI (`gui/`)
 
 Terminal sürümünün yanında bir de **masaüstü GUI** uygulaması var (`gui/` klasörü): Notepad++ tarzı

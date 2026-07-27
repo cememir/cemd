@@ -1,5 +1,5 @@
 // cemd GUI — Electron ana süreç: pencere, menü, dosya aç/kaydet, çift-tık ilişkilendirme.
-const { app, BrowserWindow, Menu, ipcMain, dialog } = require("electron");
+const { app, BrowserWindow, Menu, ipcMain, dialog, shell } = require("electron");
 const fs = require("fs");
 const path = require("path");
 
@@ -9,7 +9,7 @@ let pendingFile = null; // çift-tık / komut satırı ile açılan dosya
 function fileFromArgv(argv) {
   // İlk gerçek dosya argümanını bul (Electron/flag'leri atla)
   for (const a of argv.slice(1)) {
-    if (a && !a.startsWith("-") && /\.(md|markdown|mkd|txt)$/i.test(a) && fs.existsSync(a)) {
+    if (a && !a.startsWith("-") && /\.(md|markdown|mkd|txt|mmd|mermaid|svg)$/i.test(a) && fs.existsSync(a)) {
       return path.resolve(a);
     }
   }
@@ -33,6 +33,24 @@ app.on("open-file", (e, p) => {
   if (win) win.webContents.send("file:open", { path: p, content: fs.readFileSync(p, "utf8") });
   else pendingFile = p;
 });
+
+// Örnek dosyalar kurulumla birlikte gelir; ilk açılışta Belgeler altına kopyalanır.
+// Kullanıcının sildiği/düzenlediği dosyalar geri yazılmaz (var olan atlanır).
+const ORNEK_DIZIN = () => path.join(app.getPath("documents"), "cemd-örnekler");
+function installExamples() {
+  const src = app.isPackaged ? path.join(process.resourcesPath, "examples") : path.join(__dirname, "examples");
+  const dst = ORNEK_DIZIN();
+  try {
+    if (!fs.existsSync(src)) return;
+    fs.mkdirSync(dst, { recursive: true });
+    for (const f of fs.readdirSync(src)) {
+      const hedef = path.join(dst, f);
+      if (!fs.existsSync(hedef)) fs.copyFileSync(path.join(src, f), hedef);
+    }
+  } catch (e) {
+    console.error("örnekler kopyalanamadı:", e.message);
+  }
+}
 
 function createWindow() {
   win = new BrowserWindow({
@@ -64,6 +82,8 @@ function buildMenu() {
         { label: "Aç…", accelerator: `${mod}+O`, click: () => send("menu:open") },
         { label: "Kaydet", accelerator: `${mod}+S`, click: () => send("menu:save") },
         { label: "Farklı Kaydet…", accelerator: `${mod}+Shift+S`, click: () => send("menu:saveas") },
+        { type: "separator" },
+        { label: "Örnek Dosyalar Klasörü", click: () => { installExamples(); shell.openPath(ORNEK_DIZIN()); } },
         { type: "separator" },
         { role: "quit", label: "Çıkış" },
       ],
@@ -99,7 +119,14 @@ function buildMenu() {
 
 // ── IPC: dosya işlemleri ──
 ipcMain.handle("dialog:open", async () => {
-  const r = await dialog.showOpenDialog(win, { properties: ["openFile"], filters: [{ name: "Markdown", extensions: ["md", "markdown", "mkd", "txt"] }] });
+  const r = await dialog.showOpenDialog(win, {
+    properties: ["openFile"],
+    filters: [
+      { name: "Markdown", extensions: ["md", "markdown", "mkd", "txt"] },
+      { name: "Mermaid", extensions: ["mmd", "mermaid"] },
+      { name: "SVG", extensions: ["svg"] },
+    ],
+  });
   if (r.canceled || !r.filePaths[0]) return null;
   return { path: r.filePaths[0], content: fs.readFileSync(r.filePaths[0], "utf8") };
 });
@@ -114,6 +141,6 @@ ipcMain.handle("file:write", async (_e, { path: p, content }) => {
   return true;
 });
 
-app.whenReady().then(createWindow);
+app.whenReady().then(() => { installExamples(); createWindow(); });
 app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });
 app.on("activate", () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });

@@ -7,3 +7,4 @@
 - [Commit stili](commit-stili.md) — Türkçe mesaj, temiz geçmiş, `Co-Authored-By` yok.
 - [Yayın referansları](yayin-referanslari.md) — depo, release ve doğrudan indirme adresleri.
 - [Çalışma tarzı](calisma-tarzi.md) — token israfı istenmiyor; TODO + memory üzerinden devam.
+- [Çalışma akışı](calisma-akisi.md) — her adımda TODO, her işte README, her kararda memory; ayrı commit + push.

@@ -27,10 +27,11 @@ marked.setOptions({ renderer, breaks: true, gfm: true });
 /* DOMPurify: SVG + SMIL animasyon etiketlerine izin ver (animasyonlu SVG için) */
 const PURIFY = {
   USE_PROFILES: { html: true, svg: true, svgFilters: true, mathMl: true },
-  ADD_TAGS: ["animate", "animateTransform", "animateMotion", "set", "use", "foreignObject"],
+  ADD_TAGS: ["animate", "animateTransform", "animateMotion", "mpath", "set", "use", "foreignObject"],
   ADD_ATTR: ["dur", "repeatCount", "begin", "end", "from", "to", "by", "values", "keyTimes",
     "attributeName", "attributeType", "type", "calcMode", "additive", "accumulate", "path",
-    "rotate", "keySplines", "restart", "fill", "class", "id", "style", "transform"],
+    "rotate", "keySplines", "restart", "fill", "class", "id", "style", "transform",
+    "href", "xlink:href"],
 };
 
 /* ── Blok ayrıştırma ──
@@ -40,6 +41,8 @@ const PURIFY = {
 const listRe = /^\s*([-*+]|\d+[.)])\s/;
 const fenceRe = /^(```|~~~)/;
 const linkDefRe = /^\s*\[[^\]]+\]:\s/;
+const htmlOpenRe = /^\s*<([a-zA-Z][\w-]*)(?:[\s>]|$)/;
+const VOID_TAGS = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"]);
 const fenceOf = (line) => (line.trim().match(fenceRe) || [])[0] || "";
 
 function splitBlocks(lines) {
@@ -62,6 +65,25 @@ function splitBlocks(lines) {
     const p = out[out.length - 1];
     if (p && b.start - p.end === 2 && listRe.test(lines[p.start]) && listRe.test(lines[b.start])) { p.end = b.end; continue; }
     out.push(b);
+  }
+  // içinde boş satır olan ham HTML/SVG bloklarını kapanış etiketine kadar birleştir;
+  // yoksa <svg> parçalara bölünüp ayrı ayrı render edilir ve diyagram/animasyon bozulur
+  for (let k = 0; k < out.length; k++) {
+    const m = htmlOpenRe.exec(lines[out[k].start]);
+    if (!m) continue;
+    const tag = m[1].toLowerCase();
+    if (VOID_TAGS.has(tag)) continue;
+    const close = "</" + tag;
+    let has = false;
+    for (let i = out[k].start; i <= out[k].end; i++) if (lines[i].toLowerCase().includes(close)) { has = true; break; }
+    if (has) continue;
+    let j = -1;
+    for (let i = out[k].end + 1; i < lines.length; i++) if (lines[i].toLowerCase().includes(close)) { j = i; break; }
+    if (j < 0) continue; // kapanış yok: olduğu gibi bırak
+    out[k].end = j;
+    let n = k + 1;
+    while (n < out.length && out[n].end <= j) n++;
+    out.splice(k + 1, n - (k + 1));
   }
   return out;
 }
@@ -156,7 +178,40 @@ editor.addEventListener("input", schedule);
 const isElectron = typeof window.cemd !== "undefined";
 let webInput; // web/Android dosya seçici
 
-function loadFile({ path, content }) { curPath = path; fileName = String(path).split(/[\\/]/).pop(); editor.value = content; dirty = false; render(); }
+/* .mmd / .svg dosyaları Markdown değildir: mermaid kaynağı çite sarılır, SVG olduğu gibi
+   gömülür. Bu dosyalar dönüştürülmüş halde açıldığı için kaynak yolu bırakılmaz —
+   kaydetmek üzerine yazmak yerine "Farklı Kaydet"e düşer, özgün dosya bozulmaz. */
+function decorate(name, content) {
+  const ext = String(name).split(".").pop().toLowerCase();
+  if (ext === "mmd" || ext === "mermaid") return "```mermaid\n" + content.trim() + "\n```\n";
+  if (ext === "svg") return content.trim() + "\n";
+  return content;
+}
+function loadFile({ path, content }) {
+  const asMd = decorate(path, content);
+  curPath = asMd === content ? path : null;
+  fileName = String(path).split(/[\\/]/).pop() + (asMd === content ? "" : ".md");
+  editor.value = asMd; dirty = false; render();
+}
+
+/* ── Örnek dosyalar (examples.js içine gömülü) ── */
+function initExamples() {
+  const sel = $("exSel"), list = window.CEMD_EXAMPLES || [];
+  if (!sel || !list.length) return;
+  for (const ex of list) {
+    const o = document.createElement("option");
+    o.value = ex.name; o.textContent = ex.label;
+    sel.appendChild(o);
+  }
+  sel.addEventListener("change", () => {
+    const ex = list.find((e) => e.name === sel.value);
+    sel.value = "";
+    if (!ex) return;
+    if (dirty && !confirm("Kaydedilmemiş değişiklikler var. Örnek açılsın mı?")) return;
+    loadFile({ path: ex.name, content: ex.text });
+    curPath = null; // örnekler yeni tampon olarak açılır
+  });
+}
 
 async function doOpen() {
   if (isElectron) { const r = await window.cemd.openDialog(); if (r) loadFile(r); return; }
@@ -257,6 +312,7 @@ if (isElectron) {
 (function init() {
   const th = localStorage.getItem("cemd:theme"); if (th) document.documentElement.setAttribute("data-theme", th);
   const md = localStorage.getItem("cemd:mode"); if (md) setMode(md);
+  initExamples();
   editor.value = "# Merhaba 👋\n\ncemd — canlı önizlemeli Markdown editörü.\n\n## Mermaid diyagramı\n\n```mermaid\ngraph LR;\n  A[Yaz] --> B[Önizle];\n  B --> C{Beğendin mi?};\n  C -->|Evet| D[Kaydet];\n  C -->|Hayır| A;\n```\n\n## Animasyonlu SVG\n\n<svg width=\"120\" height=\"120\" viewBox=\"0 0 120 120\">\n  <circle cx=\"60\" cy=\"60\" r=\"20\" fill=\"#8b83ff\">\n    <animate attributeName=\"r\" values=\"20;45;20\" dur=\"2s\" repeatCount=\"indefinite\"/>\n    <animate attributeName=\"opacity\" values=\"1;.3;1\" dur=\"2s\" repeatCount=\"indefinite\"/>\n  </circle>\n</svg>\n\n- Liste, **kalın**, *italik*, `kod`\n- Tablo, alıntı, bağlantı desteği\n";
   render();
 })();

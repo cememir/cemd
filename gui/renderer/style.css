@@ -18,6 +18,9 @@ body{background:var(--bg);color:var(--ink);display:flex;flex-direction:column;he
 button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;
   padding:6px 11px;font-size:.85rem;font-weight:600;cursor:pointer;transition:.12s;white-space:nowrap}
 button:hover{border-color:var(--accent);color:var(--accent)}
+select#exSel{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;
+  padding:6px 8px;font-size:.85rem;font-weight:600;cursor:pointer;max-width:190px}
+select#exSel:hover{border-color:var(--accent);color:var(--accent)}
 .fname{color:var(--muted);font-size:.82rem}
 .fname .dot{color:var(--accent);font-weight:800}
 .panes{flex:1;display:flex;min-height:0}

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="180" viewBox="0 0 420 180">
+  <!-- nabız atan daire -->
+  <circle cx="70" cy="90" r="26" fill="#8b83ff">
+    <animate attributeName="r" values="26;44;26" dur="2.4s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="1;.35;1" dur="2.4s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- dönen kare -->
+  <rect x="185" y="65" width="50" height="50" rx="10" fill="none" stroke="#4f46e5" stroke-width="6">
+    <animateTransform attributeName="transform" type="rotate"
+                      from="0 210 90" to="360 210 90" dur="4s" repeatCount="indefinite"/>
+  </rect>
+
+  <!-- yol boyunca ilerleyen nokta -->
+  <path id="yol" d="M300 130 Q340 40 380 130" fill="none" stroke="#94a0b6" stroke-width="3" stroke-dasharray="5 5"/>
+  <circle r="9" fill="#8b83ff">
+    <animateMotion dur="3s" repeatCount="indefinite" rotate="auto">
+      <mpath href="#yol"/>
+    </animateMotion>
+  </circle>
+
+  <!-- renk geçişli çubuk -->
+  <rect x="30" y="150" width="360" height="8" rx="4" fill="#4f46e5">
+    <animate attributeName="width" values="60;360;60" dur="3.6s" repeatCount="indefinite"/>
+  </rect>
+</svg>

@@ -22,6 +22,10 @@
     <button data-fmt="quote" title="Alıntı">❝</button>
     <button data-fmt="ul" title="Liste">•</button>
     <button data-fmt="mermaid" title="Mermaid diyagramı">◆</button>
+    <span class="sep"></span>
+    <select id="exSel" title="Örnek dosyalar">
+      <option value="">Örnekler…</option>
+    </select>
     <span class="spacer"></span>
     <span class="fname" id="fname">adsız.md</span>
     <button data-act="mode" id="modeBtn" title="Görünüm (Ctrl+1/2/3)">Bölünmüş</button>
@@ -44,6 +48,7 @@
   <script src="vendor/marked.min.js"></script>
   <script src="vendor/purify.min.js"></script>
   <script src="vendor/mermaid.min.js"></script>
+  <script src="examples.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -1,0 +1,7 @@
+graph LR;
+  A[Kaynak: main.go] --> B[Blok ayrıştırma];
+  B --> C[Blok bazlı render];
+  C --> D[(Satır eşleme tablosu)];
+  D --> E[Editör kaydırma];
+  D --> F[Önizleme kaydırma];
+  E <--> F;

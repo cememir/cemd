@@ -10,6 +10,7 @@
   "license": "MIT",
   "scripts": {
     "start": "electron .",
+    "examples": "node scripts/gen-examples.js",
     "dist": "electron-builder",
     "dist:linux": "electron-builder --linux",
     "dist:win": "electron-builder --win",
@@ -40,10 +41,14 @@
       "assets/**",
       "node_modules/**"
     ],
+    "extraResources": [
+      { "from": "examples", "to": "examples" }
+    ],
     "fileAssociations": [
       { "ext": "md", "name": "Markdown", "role": "Editor" },
       { "ext": "markdown", "name": "Markdown", "role": "Editor" },
-      { "ext": "mkd", "name": "Markdown", "role": "Editor" }
+      { "ext": "mkd", "name": "Markdown", "role": "Editor" },
+      { "ext": "mmd", "name": "Mermaid", "role": "Editor" }
     ],
     "linux": {
       "target": ["AppImage", "deb"],

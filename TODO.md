@@ -26,6 +26,13 @@
 - ✅ Android imzalı APK + AAB desteği (keystore secret'ı varsa release, yoksa debug) `[muslu-MS-7C08#3f2f9919 · 2026-07-27 16:20]`
 - ✅ iOS hedefi — `ios-release` iş akışı, imzasız `.ipa` `[muslu-MS-7C08#3f2f9919 · 2026-07-27 16:20]`
 
+- ✅ Terminal: satır senkronlu bölünmüş görünüm (blok bazlı render + eşleme tablosu + testler) `[muslu-MS-7C08#3f2f9919 · 2026-07-27 17:05]`
+- ✅ GUI: satır senkronlu kaydırma (ayna katmanla ölçüm; Electron'da iki yönde 0 px sapma ölçüldü) `[muslu-MS-7C08#3f2f9919 · 2026-07-27 17:15]`
+- ✅ Bağlantı tanımlarının blok bazlı render'da korunması (Go + JS) `[muslu-MS-7C08#3f2f9919 · 2026-07-27 17:17]`
+
+- ✅ Örnek dosyalar (md, mermaid, .mmd, animasyonlu SVG) — kurulumla gelir + araç çubuğu listesi `[muslu-MS-7C08#3f2f9919 · 2026-07-27 17:30]`
+- ✅ Ham HTML/SVG bloklarının boş satırda parçalanması düzeltildi (Go + JS, testli) `[muslu-MS-7C08#3f2f9919 · 2026-07-27 17:30]`
+
 ## 🟡 Yapılıyor
 - (yok)
 

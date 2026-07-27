@@ -117,8 +117,59 @@ func (m *model) buildRenderer() {
 var (
 	listRe    = regexp.MustCompile(`^\s*([-*+]|\d+[.)])\s`)
 	fenceRe   = regexp.MustCompile("^(```|~~~)")
-	linkDefRe = regexp.MustCompile(`^\s*\[[^\]]+\]:\s`)
+	linkDefRe  = regexp.MustCompile(`^\s*\[[^\]]+\]:\s`)
+	htmlOpenRe = regexp.MustCompile(`^\s*<([a-zA-Z][\w-]*)([\s>]|$)`)
 )
+
+// kapanış etiketi olmayan HTML etiketleri — bunlar için blok birleştirme yapılmaz
+var voidTags = map[string]bool{
+	"area": true, "base": true, "br": true, "col": true, "embed": true, "hr": true,
+	"img": true, "input": true, "link": true, "meta": true, "param": true,
+	"source": true, "track": true, "wbr": true,
+}
+
+func containsTag(lines []string, tag string) bool {
+	for _, l := range lines {
+		if strings.Contains(strings.ToLower(l), tag) {
+			return true
+		}
+	}
+	return false
+}
+
+// mergeHTML, içinde boş satır bulunan ham HTML/SVG bloklarını kapanış etiketine
+// kadar tek blokta toplar. Aksi halde <svg> parçalara bölünüp ayrı ayrı render
+// edilir ve animasyonlar bozulur.
+func mergeHTML(bs []block, lines []string) []block {
+	for k := 0; k < len(bs); k++ {
+		mm := htmlOpenRe.FindStringSubmatch(lines[bs[k].srcStart])
+		if mm == nil || voidTags[strings.ToLower(mm[1])] {
+			continue
+		}
+		closeTag := "</" + strings.ToLower(mm[1])
+		if containsTag(lines[bs[k].srcStart:bs[k].srcEnd+1], closeTag) {
+			continue
+		}
+		j := -1
+		for i := bs[k].srcEnd + 1; i < len(lines); i++ {
+			if strings.Contains(strings.ToLower(lines[i]), closeTag) {
+				j = i
+				break
+			}
+		}
+		if j < 0 {
+			continue // kapanış yok: olduğu gibi bırak
+		}
+		bs[k].srcEnd = j
+		bs[k].src = strings.Join(lines[bs[k].srcStart:j+1], "\n")
+		n := k + 1
+		for n < len(bs) && bs[n].srcEnd <= j {
+			n++
+		}
+		bs = append(bs[:k+1], bs[n:]...)
+	}
+	return bs
+}
 
 // linkDefs belgedeki bağlantı tanımlarını toplar. Bloklar ayrı ayrı render
 // edildiği için tanımlar her bloğun sonuna eklenir, yoksa `[metin][ref]`
@@ -189,7 +240,7 @@ func splitBlocks(lines []string) []block {
 		}
 		out = append(out, b)
 	}
-	return out
+	return mergeHTML(out, lines)
 }
 
 // renderBlock tek bir bloğu render eder; sonuç blok kaynağına göre önbelleklenir,

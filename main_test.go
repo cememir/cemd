@@ -96,6 +96,36 @@ func TestSatirEslemesiGidisDonus(t *testing.T) {
 	}
 }
 
+func TestHTMLBloguBolunmez(t *testing.T) {
+	doc := "metin\n\n<svg width=\"10\">\n  <circle r=\"2\"/>\n\n  <rect x=\"1\"/>\n</svg>\n\nson"
+	bs := blocksOf(t, doc)
+	var found bool
+	for _, b := range bs {
+		if strings.HasPrefix(b.src, "<svg") {
+			found = true
+			if !strings.Contains(b.src, "</svg>") {
+				t.Errorf("svg bloğu kapanış etiketini içermiyor:\n%s", b.src)
+			}
+			if !strings.Contains(b.src, "<rect") {
+				t.Errorf("boş satır sonrası içerik bloğa dahil değil:\n%s", b.src)
+			}
+		}
+	}
+	if !found {
+		t.Fatal("svg bloğu bulunamadı")
+	}
+	if n := len(bs); n != 3 { // metin · svg · son
+		t.Errorf("blok sayısı = %d, beklenen 3", n)
+	}
+}
+
+func TestVoidEtiketBelgeyiYutmaz(t *testing.T) {
+	doc := "<img src=\"a.png\">\n\nsonraki paragraf\n\nson"
+	if n := len(blocksOf(t, doc)); n != 3 {
+		t.Errorf("blok sayısı = %d, beklenen 3 (void etiket sonrası bloklar yutulmamalı)", n)
+	}
+}
+
 func TestBaglantiTanimlari(t *testing.T) {
 	lines := []string{"[a]: https://a", "metin [b][a]", "  [c]: https://c"}
 	if got := linkDefs(lines); got != "[a]: https://a\n  [c]: https://c" {
