@@ -43,6 +43,8 @@
 - ✅ Sürüm `20260727.180029` yayınlandı — 4 iş akışı yeşil, APK telefona aktarıldı `[muslu-MS-7C08#3f2f9919 · 2026-07-27 18:05]`
 - ✅ Sürüm etiketi paketlere işleniyor: GUI "Hakkında" penceresi, F1 paneli ve Android versionName
   artık gerçek etiketi gösteriyor (CI `version.json` + gradle enjeksiyonu) `[muslu-MS-7C08#3f2f9919 · 2026-07-27 18:15]`
+- ✅ 4 Android secret'ı `gh` ile tanımlandı; imzalı yol doğrulandı: `20260727.182942` sürümünde
+  `cemd.aab` üretildi ve APK sertifikası `CN=cemd` (artık "Android Debug" değil) `[muslu-MS-7C08#3f2f9919 · 2026-07-27 18:35]`
 - ✅ Eski `v0.1.0` / `v0.1.1` tag + release'leri silindi (kullanıcı tarafından; doğrulandı: uzakta
   yalnız 4 tarih-saat etiketi kaldı) `[muslu-MS-7C08#3f2f9919 · 2026-07-27 18:25]`
 
@@ -51,13 +53,7 @@
 
 ## ⬜ Yapılacak
 
-> Durum 2026-07-27 18:25'te doğrulandı. Kalan iki madde de **kod işi değil** — GitHub hesabında
-> veya cihazda yapılacak işler; bende yetki/erişim yok.
+> Durum 2026-07-27 18:35'te doğrulandı. Kalan tek madde cihazda yapılacak bir test.
 
-- ⬜ **4 GitHub secret'ını tanımla — acil.** Doğrulandı: dört sürümün hiçbirinde `cemd.aab` yok,
-  yani secret'lar hâlâ tanımlı değil ve CI her koşuda yeni debug anahtarı üretiyor; telefonda
-  güncelleme "ayrıştırma sorunu" verip başarısız oluyor. Keystore hazır: değerler
-  `~/.keys/cemd-secrets.txt`, base64 `~/.keys/ANDROID_KEYSTORE_BASE64.txt`. ⚠️ `~/.keys/` yedeklenmeli
-  `[muslu-MS-7C08#3f2f9919 · 2026-07-27 17:40]`
 - ⬜ iOS `.ipa`'yı gerçek cihazda yan yükleyerek dene — CI derlemesi dört sürümdür yeşil,
   cihaz testi yapılmadı `[muslu-MS-7C08#3f2f9919 · 2026-07-27 17:00]`

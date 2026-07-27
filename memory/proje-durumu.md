@@ -24,12 +24,14 @@ iOS derlemesi CI'da **çalışıyor**, cihazda denenmedi). Keystore secret'ları
 (GUI'de değiştirme dahil), satır taşıma/çoğaltma/silme, liste maddelerinin otomatik devamı,
 başlık/tablo/görev kısayolları, HTML dışa aktarma + PDF yazdırma, taslak kurtarma, son dosyalar,
 sürükle-bırak, kapanış koruması, F1 kısayol paneli. Android imza anahtarı `~/.keys/cemd.keystore`
-altında üretildi (parola `~/.keys/cemd-secrets.txt`); **4 GitHub secret'ı hâlâ tanımlanmadı**.
+altında üretildi (parola `~/.keys/cemd-secrets.txt`) ve 4 GitHub secret'ı tanımlandı.
 
-**Bilinen tuzak:** Secret'sız CI her koşuda yeni bir "Android Debug" sertifikası üretiyor
-(`20260727.172621` APK'sının sertifikası derleme anında, 17:28'de oluşmuş). İmza her sürümde
-değiştiği için telefonda üzerine güncelleme "ayrıştırma sorunu" verip başarısız oluyor —
-uygulamayı kaldırıp kurmak gerekiyor. Sabit keystore + 4 secret bunu kalıcı çözer.
+**Çözülen tuzak (2026-07-27 18:35):** Secret'sız CI her koşuda yeni bir "Android Debug"
+sertifikası üretiyordu; imza değiştiği için telefonda güncelleme "ayrıştırma sorunu" veriyordu.
+4 secret `gh secret set` ile tanımlandı, artık APK `CN=cemd` sertifikasıyla imzalanıyor ve
+`cemd.aab` de üretiliyor. **Son bir kez** kaldır-kur gerekti (kurulu sürüm debug imzalıydı);
+bundan sonra güncellemeler üstüne kurulur. Anahtar `~/.keys/` altında ve yedeklenmeli —
+kaybolursa uygulama bir daha güncellenemez.
 Güncel liste ve oturum etiketleri [[TODO.md]] dosyasında.
 
 **Why:** Yeni oturumda "ne eksik" diye tüm depoyu taramak token israfı; ana iskelet bitti, sıfırdan
