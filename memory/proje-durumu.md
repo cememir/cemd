@@ -1,0 +1,22 @@
+---
+name: proje-durumu
+description: cemd'in üç ürünü de (CLI, GUI, APK) yayında; ilk timestamp sürümü 20260727.152620, kalan işler kozmetik/opsiyonel
+metadata:
+  type: project
+---
+
+> Not: mimari, sürümleme şeması, derleme komutları ve çıktı adları `CLAUDE.md`'de tutuluyor — burada tekrar yok.
+
+2026-07-27 itibarıyla cemd'in **üç ürünü de tamamlandı ve yayınlandı**: terminal (Go), masaüstü GUI
+(Electron), Android (Capacitor). İlk tarih-saat sürümü `20260727.152620` etiketiyle tüm platformlar
+için çıktı; README'deki `releases/latest/download/...` linkleri çalışıyor.
+
+Geriye kalan işler **kozmetik veya opsiyonel**: uygulama ikonu (şu an varsayılan Electron ikonu),
+release-imzalı APK/AAB, iOS hedefi, eski `v0.1.0`/`v0.1.1` tag+release temizliği. Güncel liste ve
+oturum etiketleri [[TODO.md]] dosyasında.
+
+**Why:** Yeni oturumda "ne eksik" diye tüm depoyu taramak token israfı; ana iskelet bitti, sıfırdan
+keşif gerekmiyor.
+
+**How to apply:** Yeni bir istek gelirse önce `TODO.md`'yi oku, oradaki ⬜ maddelerle eşleştir.
+Mimari yeniden keşfi yapma — `CLAUDE.md` yeterli. Bkz. [[yayin-referanslari]], [[commit-stili]].

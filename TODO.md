@@ -4,7 +4,8 @@
 
 > Durum: ✅ yapıldı · 🟡 yapılıyor · ⬜ yapılacak
 > Oturum etiketi: `hostname#oturum-id · tarih-saat`
-> Bu oturum: **muslu-MS-7C08#5e496d47 · 2026-07-27 15:44**
+> Bu oturum: **muslu-MS-7C08#3f2f9919 · 2026-07-27 15:50**
+> Kalıcı proje kuralları: [`CLAUDE.md`](CLAUDE.md) · Hafıza: [`memory/`](memory/MEMORY.md)
 
 ---
 
@@ -19,6 +20,7 @@
 - ✅ Sabit dosya adları + README doğrudan indirme linkleri (hep en son sürüm) `[muslu-MS-7C08#5e496d47 · 2026-07-27 15:44]`
 - ✅ Temiz geçmiş (isim referansı yok, co-author yok), her adım ayrı commit `[muslu-MS-7C08#5e496d47 · 2026-07-27 15:26]`
 - ✅ İlk timestamp sürümü yayınlandı: `20260727.152620` (tüm platformlar) `[muslu-MS-7C08#5e496d47 · 2026-07-27 15:30]`
+- ✅ `CLAUDE.md` + `memory/` + `.claude/settings.json` (oturum devamlılığı, token disiplini) `[muslu-MS-7C08#3f2f9919 · 2026-07-27 15:50]`
 
 ## 🟡 Yapılıyor
 - (yok)
