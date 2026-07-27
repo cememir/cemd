@@ -7,6 +7,13 @@ let win;
 let pendingFile = null; // çift-tık / komut satırı ile açılan dosya
 let kirli = false;      // renderer'dan bildirilen "kaydedilmemiş değişiklik" durumu
 
+// Sürüm etiketi tarih-saat biçiminde (YYYYMMDD.HHMMSS) ve semver'a uymadığı için
+// package.json'a yazılamıyor; CI paketlemeden önce version.json üretir.
+function sürüm() {
+  try { return JSON.parse(fs.readFileSync(path.join(__dirname, "version.json"), "utf8")).version; }
+  catch (e) { return app.getVersion() + " (geliştirme)"; }
+}
+
 /* ── Son açılan dosyalar ── */
 const RECENT_DOSYA = () => path.join(app.getPath("userData"), "recent.json");
 let recent = [];
@@ -159,7 +166,7 @@ function buildMenu() {
     },
     {
       label: "Yardım",
-      submenu: [{ label: "cemd Hakkında", click: () => dialog.showMessageBox(win, { title: "cemd", message: "cemd", detail: "Çok platformlu Markdown editörü\nCanlı önizleme · mermaid · animasyonlu SVG\nsürüm " + app.getVersion() }) }],
+      submenu: [{ label: "cemd Hakkında", click: () => dialog.showMessageBox(win, { title: "cemd", message: "cemd", detail: "Çok platformlu Markdown editörü\nCanlı önizleme · mermaid · animasyonlu SVG\nsürüm " + sürüm() }) }],
     },
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));

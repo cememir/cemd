@@ -37,6 +37,7 @@
     "files": [
       "main.js",
       "preload.js",
+      "version.json",
       "renderer/**",
       "assets/**",
       "node_modules/**"

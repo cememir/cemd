@@ -36,6 +36,18 @@ jobs:
         run: npx cap add android
       - name: Web varlıklarını senkronla
         run: npx cap sync android
+      - name: Sürüm adını ve kodunu yaz
+        run: |
+          cat >> android/app/build.gradle <<EOF
+
+          // CI tarafından eklendi — sürüm etiketi (versionCode iş akışı sayacından)
+          android {
+              defaultConfig {
+                  versionName "${GITHUB_REF_NAME}"
+                  versionCode ${{ github.run_number }}
+              }
+          }
+          EOF
       - name: Uygulama ikonlarını üret
         run: npx --no-install capacitor-assets generate --android --iconBackgroundColor "#0d1017" --iconBackgroundColorDark "#0d1017" --splashBackgroundColor "#0d1017" --splashBackgroundColorDark "#0d1017"
 

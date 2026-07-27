@@ -40,19 +40,27 @@
 - ✅ Android imza anahtarı üretildi (~/.keys/cemd.keystore) `[muslu-MS-7C08#3f2f9919 · 2026-07-27 17:38]`
 
 - ✅ Terminal: geri/ileri al, arama (Ctrl+F/N/P), satır işlemleri, liste devamı, aç/farklı kaydet istemi `[muslu-MS-7C08#3f2f9919 · 2026-07-27 18:50]`
+- ✅ Sürüm `20260727.180029` yayınlandı — 4 iş akışı yeşil, APK telefona aktarıldı `[muslu-MS-7C08#3f2f9919 · 2026-07-27 18:05]`
+- ✅ Sürüm etiketi paketlere işleniyor: GUI "Hakkında" penceresi ve Android versionName artık
+  gerçek etiketi gösteriyor (CI `version.json` + gradle enjeksiyonu) `[muslu-MS-7C08#3f2f9919 · 2026-07-27 18:15]`
 
 ## 🟡 Yapılıyor
 - (yok)
 
 ## ⬜ Yapılacak
-- ⬜ GitHub token'ı yenile — sohbette açık geçti `[muslu-MS-7C08#5e496d47 · 2026-07-27 15:44]`
-- ⬜ Eski `v0.1.0` / `v0.1.1` release + tag'lerini sil — silme komutu güvenlik sınıflandırıcısı
-  tarafından engellendi, elle yapılmalı: `git push origin --delete v0.1.0 v0.1.1` + GitHub
-  arayüzünden release kayıtları `[muslu-MS-7C08#3f2f9919 · 2026-07-27 16:20]`
-- ⬜ **4 GitHub secret'ını tanımla — acil** (keystore hazır: `~/.keys/cemd-secrets.txt`). Secret'lar tanımlı olmadığı için CI her
-  koşuda **yeni bir debug anahtarı** üretiyor; imza her sürümde değiştiğinden telefonda güncelleme
-  "ayrıştırma sorunu" verip başarısız oluyor, her seferinde kaldırıp kurmak gerekiyor. Sabit keystore
-  bunu kalıcı çözer. Adımlar README'de `[muslu-MS-7C08#3f2f9919 · 2026-07-27 17:40]`
-- ⬜ iOS `.ipa`'yı gerçek cihazda yan yükleyerek dene (CI derlemesi çalışıyor, cihaz testi yapılmadı) `[muslu-MS-7C08#3f2f9919 · 2026-07-27 17:00]`
-- ⬜ GUI sürüm etiketi: `package.json` hâlâ `0.1.1`, "Hakkında" penceresi bunu gösteriyor — tarih-saat
-  sürümü semver'a uymadığı için CI'da enjekte edilmiyor `[muslu-MS-7C08#3f2f9919 · 2026-07-27 17:00]`
+
+> Durum 2026-07-27 18:10'da doğrulandı. Kalan üç madde de **kod işi değil** — GitHub hesabında
+> veya cihazda yapılacak işler; bende yetki/erişim yok.
+
+- ⬜ **Eski `v0.1.0` / `v0.1.1` tag + release'lerini sil.** Doğrulandı: ikisi de uzakta duruyor
+  (v0.1.0 → 7 dosya, v0.1.1 → 8 dosya). Silme komutu güvenlik sınıflandırıcısınca engellendi,
+  elle yapılmalı:
+  `git push origin --delete v0.1.0 v0.1.1` + GitHub arayüzünden iki release kaydı
+  `[muslu-MS-7C08#3f2f9919 · 2026-07-27 16:20]`
+- ⬜ **4 GitHub secret'ını tanımla — acil.** Doğrulandı: dört sürümün hiçbirinde `cemd.aab` yok,
+  yani secret'lar hâlâ tanımlı değil ve CI her koşuda yeni debug anahtarı üretiyor; telefonda
+  güncelleme "ayrıştırma sorunu" verip başarısız oluyor. Keystore hazır: değerler
+  `~/.keys/cemd-secrets.txt`, base64 `~/.keys/ANDROID_KEYSTORE_BASE64.txt`. ⚠️ `~/.keys/` yedeklenmeli
+  `[muslu-MS-7C08#3f2f9919 · 2026-07-27 17:40]`
+- ⬜ iOS `.ipa`'yı gerçek cihazda yan yükleyerek dene — CI derlemesi dört sürümdür yeşil,
+  cihaz testi yapılmadı `[muslu-MS-7C08#3f2f9919 · 2026-07-27 17:00]`

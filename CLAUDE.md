@@ -44,6 +44,10 @@ gui/capacitor.config.json  # webDir: "renderer"
   ```
 - Go sürümü **ldflags ile enjekte edilir**: `-X main.version=$TAG` → `main.go`'daki `var version`.
   `main.go`'da sürüm numarası hardcode **etme**.
+- GUI sürümü `gui/package.json`'dan **okunmaz** (tarih-saat etiketi semver değil): CI paketlemeden
+  önce `gui/version.json` yazar, `main.js` → `sürüm()` onu okur (yoksa "geliştirme" der).
+  Android'de `versionName`/`versionCode` gradle'a CI adımında enjekte edilir.
+  `package.json`'daki `0.1.1` yalnız electron-builder'ın semver zorunluluğunu karşılar, gösterilmez.
 
 ### Sabit çıktı adları (README'deki `releases/latest/download/...` linkleri buna bağlı)
 
