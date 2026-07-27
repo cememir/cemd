@@ -1,0 +1,31 @@
+# TODO — cemd
+
+Çok platformlu Markdown editörü — terminal + masaüstü (Electron) + Android (Capacitor).
+
+> Durum: ✅ yapıldı · 🟡 yapılıyor · ⬜ yapılacak
+> Oturum etiketi: `hostname#oturum-id · tarih-saat`
+> Bu oturum: **muslu-MS-7C08#5e496d47 · 2026-07-27 15:44**
+
+---
+
+## ✅ Yapıldı
+- ✅ Terminal editör (Go, canlı önizleme, bölünmüş/düzenle/önizleme) `[muslu-MS-7C08#5e496d47 · 2026-07-27 14:43]`
+- ✅ Masaüstü GUI (Electron): canlı önizleme + mermaid diyagramları + animasyonlu SVG `[muslu-MS-7C08#5e496d47 · 2026-07-27 15:10]`
+- ✅ Web renderer'ı taşınabilir yapma (kütüphaneler vendor'landı) `[muslu-MS-7C08#5e496d47 · 2026-07-27 15:15]`
+- ✅ Android APK (Capacitor + Gradle) `[muslu-MS-7C08#5e496d47 · 2026-07-27 15:20]`
+- ✅ `.md` çift-tık / sağ-tık ilişkilendirme (electron-builder fileAssociations) `[muslu-MS-7C08#5e496d47 · 2026-07-27 15:20]`
+- ✅ GitHub Actions: terminal (Go matrix) + masaüstü + Android + CI `[muslu-MS-7C08#5e496d47 · 2026-07-27 15:26]`
+- ✅ Tarih-saat sürümleme (YYYYMMDD.HHMMSS) `[muslu-MS-7C08#5e496d47 · 2026-07-27 15:26]`
+- ✅ Sabit dosya adları + README doğrudan indirme linkleri (hep en son sürüm) `[muslu-MS-7C08#5e496d47 · 2026-07-27 15:44]`
+- ✅ Temiz geçmiş (isim referansı yok, co-author yok), her adım ayrı commit `[muslu-MS-7C08#5e496d47 · 2026-07-27 15:26]`
+- ✅ İlk timestamp sürümü yayınlandı: `20260727.152620` (tüm platformlar) `[muslu-MS-7C08#5e496d47 · 2026-07-27 15:30]`
+
+## 🟡 Yapılıyor
+- (yok)
+
+## ⬜ Yapılacak
+- ⬜ GitHub token'ı yenile — sohbette açık geçti `[muslu-MS-7C08#5e496d47 · 2026-07-27 15:44]`
+- ⬜ Eski `v0.1.0` / `v0.1.1` release + tag'lerini sil (GitHub arayüzü) `[muslu-MS-7C08#5e496d47 · 2026-07-27 15:44]`
+- ⬜ Android: release-imzalı APK/AAB (keystore ile) — opsiyonel `[muslu-MS-7C08#5e496d47 · 2026-07-27 15:44]`
+- ⬜ Uygulama ikonu ekle (şu an varsayılan Electron ikonu) `[muslu-MS-7C08#5e496d47 · 2026-07-27 15:44]`
+- ⬜ iOS hedefi (Capacitor iOS) — opsiyonel `[muslu-MS-7C08#5e496d47 · 2026-07-27 15:44]`
