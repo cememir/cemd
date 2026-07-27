@@ -4,7 +4,9 @@
   "version": "0.1.1",
   "description": "Çok platformlu Markdown editörü — canlı önizleme, mermaid ve animasyonlu SVG",
   "main": "main.js",
-  "author": "cememir",
+  "author": { "name": "cememir", "email": "musluyuksektepe@gmail.com" },
+  "homepage": "https://github.com/cememir/cemd",
+  "repository": { "type": "git", "url": "https://github.com/cememir/cemd.git" },
   "license": "MIT",
   "scripts": {
     "start": "electron .",
@@ -28,6 +30,7 @@
   "build": {
     "appId": "com.cememir.cemd",
     "productName": "cemd",
+    "artifactName": "cemd_${os}.${ext}",
     "files": [
       "main.js",
       "preload.js",
@@ -51,7 +54,11 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "perMachine": false
+      "perMachine": false,
+      "artifactName": "cemd_win_setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "cemd_win_portable.${ext}"
     },
     "mac": {
       "target": ["dmg", "zip"],
