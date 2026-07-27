@@ -1,11 +1,10 @@
 name: gui-release
 
-# v* etiketinde GUI (Electron) uygulamasını Linux/macOS/Windows için paketler
-# ve binary'leri aynı GitHub Release'e ekler.
+# Timestamp etiketinde masaüstü GUI (Electron) uygulamasını Linux/macOS/Windows için paketler.
 on:
   push:
     tags:
-      - "v*"
+      - "[0-9]*"
 
 permissions:
   contents: write
@@ -30,14 +29,16 @@ jobs:
         run: npx --no-install electron-builder --publish never
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
       - name: Release'e yükle
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            gui/dist/*.AppImage
-            gui/dist/*.deb
-            gui/dist/*.exe
-            gui/dist/*.dmg
-            gui/dist/*.zip
+            gui/dist/cemd_linux.AppImage
+            gui/dist/cemd_linux.deb
+            gui/dist/cemd_win_setup.exe
+            gui/dist/cemd_win_portable.exe
+            gui/dist/cemd_mac.dmg
+            gui/dist/cemd_mac.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
