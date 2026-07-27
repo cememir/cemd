@@ -8,6 +8,7 @@ gösterir. Tek statik binary — Linux, macOS ve Windows'ta kurulum gerektirmede
 ## Özellikler
 
 - ✍️ **Bölünmüş görünüm** — solda düzenle, sağda canlı render
+- 🔗 **Satır senkronlu kaydırma** — hangi panoyu kaydırırsan diğeri aynı içeriğe hizalanır
 - 🎨 Güzel Markdown render (kod blokları, tablolar, listeler, alıntılar)
 - 🔀 Üç görünüm modu: bölünmüş / sadece düzenle / sadece önizleme (`Ctrl+E`)
 - 🖱️ Fare ile kaydırma, satır numaraları

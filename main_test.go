@@ -1,0 +1,108 @@
+package main
+
+import (
+	"strings"
+	"testing"
+)
+
+const sample = `# Başlık
+
+Bir paragraf
+ikinci satır.
+
+` + "```go" + `
+kod := 1
+
+// çit içindeki boş satır bloğu bölmemeli
+` + "```" + `
+
+1. birinci
+2. ikinci
+
+3. üçüncü
+
+Son paragraf.`
+
+func blocksOf(t *testing.T, src string) []block {
+	t.Helper()
+	return splitBlocks(strings.Split(src, "\n"))
+}
+
+func TestSplitBlocksKodCitiniBolmez(t *testing.T) {
+	bs := blocksOf(t, sample)
+	var fenced *block
+	for i := range bs {
+		if strings.HasPrefix(bs[i].src, "```go") {
+			fenced = &bs[i]
+		}
+	}
+	if fenced == nil {
+		t.Fatal("kod çiti bloğu bulunamadı")
+	}
+	if !strings.HasSuffix(fenced.src, "```") {
+		t.Errorf("kod çiti kapanışı bloğa dahil değil:\n%s", fenced.src)
+	}
+	// ```go · kod · boş satır · yorum · ``` = 5 satır
+	if got := strings.Count(fenced.src, "\n") + 1; got != 5 {
+		t.Errorf("çit bloğu satır sayısı = %d, beklenen 5", got)
+	}
+}
+
+func TestSplitBlocksListeleriBirlestirir(t *testing.T) {
+	bs := blocksOf(t, sample)
+	for _, b := range bs {
+		if strings.HasPrefix(b.src, "1. birinci") {
+			if !strings.Contains(b.src, "3. üçüncü") {
+				t.Errorf("boş satırla ayrılmış liste blokları birleşmedi:\n%s", b.src)
+			}
+			return
+		}
+	}
+	t.Fatal("liste bloğu bulunamadı")
+}
+
+func TestSplitBlocksSatirAraliklariBitisik(t *testing.T) {
+	bs := blocksOf(t, sample)
+	for i, b := range bs {
+		if b.srcStart > b.srcEnd {
+			t.Errorf("blok %d ters aralık: %d..%d", i, b.srcStart, b.srcEnd)
+		}
+		if i > 0 && b.srcStart <= bs[i-1].srcEnd {
+			t.Errorf("blok %d önceki blokla çakışıyor: %d <= %d", i, b.srcStart, bs[i-1].srcEnd)
+		}
+	}
+}
+
+// eşlemenin her iki yönde de doğru bloğa düştüğünü doğrular
+func TestSatirEslemesiGidisDonus(t *testing.T) {
+	m := model{}
+	m.blocks = blocksOf(t, sample)
+	line := 0
+	for i := range m.blocks {
+		m.blocks[i].outStart = line
+		m.blocks[i].outLines = m.blocks[i].srcEnd - m.blocks[i].srcStart + 1
+		line += m.blocks[i].outLines + 1
+	}
+	for _, b := range m.blocks {
+		for src := b.srcStart; src <= b.srcEnd; src++ {
+			out := m.srcToOut(src)
+			if out < b.outStart || out >= b.outStart+b.outLines {
+				t.Fatalf("kaynak satır %d, blok dışına eşlendi: %d (blok %d..%d)", src, out, b.outStart, b.outStart+b.outLines-1)
+			}
+			if back := m.outToSrc(out); back < b.srcStart || back > b.srcEnd {
+				t.Fatalf("çıktı satırı %d, kaynak bloğun dışına döndü: %d (blok %d..%d)", out, back, b.srcStart, b.srcEnd)
+			}
+		}
+	}
+}
+
+func TestBosBelgeCokmez(t *testing.T) {
+	m := model{}
+	m.blocks = blocksOf(t, "")
+	if got := m.srcToOut(0); got != 0 {
+		t.Errorf("boş belgede srcToOut(0) = %d, beklenen 0", got)
+	}
+	if got := m.outToSrc(5); got != 0 {
+		t.Errorf("boş belgede outToSrc(5) = %d, beklenen 0", got)
+	}
+}

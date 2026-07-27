@@ -5,6 +5,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"regexp"
 	"strings"
 
 	"github.com/charmbracelet/bubbles/textarea"
@@ -32,12 +33,26 @@ const (
 	focusPreview
 )
 
+// block, kaynak metindeki bir Markdown bloğunun render edilmiş çıktıdaki
+// karşılığını tutar. İki pano arasındaki satır eşlemesi bu tabloya dayanır.
+type block struct {
+	srcStart int // 0 tabanlı ilk kaynak satırı
+	srcEnd   int // 0 tabanlı son kaynak satırı (dahil)
+	outStart int // render edilmiş çıktıdaki ilk satır
+	outLines int // render edilmiş satır sayısı
+	src      string
+}
+
 type model struct {
 	ta        textarea.Model
 	vp        viewport.Model
 	renderer  *glamour.TermRenderer
 	filename  string
 	lastValue string
+	blocks    []block
+	cache     map[string]string // blok kaynağı → render edilmiş çıktı
+	lastLine  int               // imlecin son bilinen satırı (senkron tetiklemek için)
+	lastY     int               // önizlemenin son bilinen kaydırma konumu
 	width     int
 	height    int
 	mode      mode
@@ -96,6 +111,79 @@ func (m *model) buildRenderer() {
 	if err == nil {
 		m.renderer = r
 	}
+	m.cache = map[string]string{} // genişlik değişti, önbellek geçersiz
+}
+
+var (
+	listRe  = regexp.MustCompile(`^\s*([-*+]|\d+[.)])\s`)
+	fenceRe = regexp.MustCompile("^(```|~~~)")
+)
+
+// fencePrefix satır bir kod çiti başlatıyorsa çit işaretini döndürür.
+func fencePrefix(line string) string {
+	return fenceRe.FindString(strings.TrimSpace(line))
+}
+
+// splitBlocks kaynağı üst düzey Markdown bloklarına ayırır. Kod çitleri bütün
+// kalır; boş satırla ayrılmış ardışık liste blokları birleştirilir (numaralı
+// listenin sayacı bölünmesin diye).
+func splitBlocks(lines []string) []block {
+	var bs []block
+	for i := 0; i < len(lines); {
+		for i < len(lines) && strings.TrimSpace(lines[i]) == "" {
+			i++
+		}
+		if i >= len(lines) {
+			break
+		}
+		start := i
+		if f := fencePrefix(lines[i]); f != "" {
+			for i++; i < len(lines) && fencePrefix(lines[i]) != f; i++ {
+			}
+			if i < len(lines) {
+				i++ // kapanış çiti
+			}
+		} else {
+			for i < len(lines) && strings.TrimSpace(lines[i]) != "" {
+				i++
+			}
+		}
+		bs = append(bs, block{srcStart: start, srcEnd: i - 1, src: strings.Join(lines[start:i], "\n")})
+	}
+
+	var out []block
+	for _, b := range bs {
+		if n := len(out); n > 0 {
+			prev := &out[n-1]
+			// tek boş satırla ayrılmış iki liste bloğu → tek blok
+			if b.srcStart-prev.srcEnd == 2 && listRe.MatchString(lines[prev.srcStart]) && listRe.MatchString(lines[b.srcStart]) {
+				prev.srcEnd = b.srcEnd
+				prev.src = strings.Join(lines[prev.srcStart:b.srcEnd+1], "\n")
+				continue
+			}
+		}
+		out = append(out, b)
+	}
+	return out
+}
+
+// renderBlock tek bir bloğu render eder; sonuç blok kaynağına göre önbelleklenir,
+// böylece yazarken yalnızca değişen blok yeniden render edilir.
+func (m *model) renderBlock(src string) string {
+	if v, ok := m.cache[src]; ok {
+		return v
+	}
+	out := src
+	if m.renderer != nil {
+		if s, err := m.renderer.Render(src); err == nil {
+			out = strings.Trim(s, "\n")
+		}
+	}
+	if m.cache == nil || len(m.cache) > 512 {
+		m.cache = map[string]string{}
+	}
+	m.cache[src] = out
+	return out
 }
 
 func (m model) paneWidth() int {
@@ -107,14 +195,83 @@ func (m model) paneWidth() int {
 
 func (m *model) renderPreview() {
 	src := m.ta.Value()
-	out := src
-	if m.renderer != nil {
-		if s, err := m.renderer.Render(src); err == nil {
-			out = s
-		}
+	bs := splitBlocks(strings.Split(src, "\n"))
+	var sb strings.Builder
+	line := 0
+	for i := range bs {
+		r := m.renderBlock(bs[i].src)
+		n := strings.Count(r, "\n") + 1
+		bs[i].outStart, bs[i].outLines = line, n
+		sb.WriteString(r)
+		sb.WriteString("\n\n") // bloklar arası boşluk
+		line += n + 1
 	}
-	m.vp.SetContent(out)
+	m.blocks = bs
+	m.vp.SetContent(sb.String())
 	m.lastValue = src
+}
+
+// srcToOut kaynak satırının render edilmiş çıktıdaki karşılığını verir.
+func (m model) srcToOut(line int) int {
+	if len(m.blocks) == 0 {
+		return 0
+	}
+	for _, b := range m.blocks {
+		if line > b.srcEnd {
+			continue
+		}
+		if line < b.srcStart {
+			return b.outStart // bloklar arası boşluk → sonraki bloğun başı
+		}
+		frac := float64(line-b.srcStart) / float64(b.srcEnd-b.srcStart+1)
+		return b.outStart + int(frac*float64(b.outLines))
+	}
+	last := m.blocks[len(m.blocks)-1]
+	return last.outStart + last.outLines
+}
+
+// outToSrc render edilmiş çıktıdaki satırın kaynaktaki karşılığını verir.
+func (m model) outToSrc(out int) int {
+	if len(m.blocks) == 0 {
+		return 0
+	}
+	for _, b := range m.blocks {
+		if out >= b.outStart+b.outLines {
+			continue
+		}
+		if out < b.outStart {
+			return b.srcStart
+		}
+		frac := float64(out-b.outStart) / float64(b.outLines)
+		return b.srcStart + int(frac*float64(b.srcEnd-b.srcStart+1))
+	}
+	return m.blocks[len(m.blocks)-1].srcEnd
+}
+
+// syncPreviewToCursor imlecin bulunduğu satırın karşılığını önizlemede görünür tutar.
+func (m *model) syncPreviewToCursor() {
+	if m.mode != modeSplit || len(m.blocks) == 0 || m.vp.Height < 3 {
+		return
+	}
+	target, top, h := m.srcToOut(m.ta.Line()), m.vp.YOffset, m.vp.Height
+	if target < top+1 || target > top+h-2 {
+		m.vp.SetYOffset(target - h/3)
+	}
+}
+
+// syncCursorToPreview önizlemede kaydırılan satırın kaynaktaki karşılığına imleci taşır.
+func (m *model) syncCursorToPreview() {
+	if m.mode != modeSplit || len(m.blocks) == 0 {
+		return
+	}
+	delta := m.outToSrc(m.vp.YOffset) - m.ta.Line()
+	for ; delta > 0; delta-- {
+		m.ta.CursorDown()
+	}
+	for ; delta < 0; delta++ {
+		m.ta.CursorUp()
+	}
+	m.lastLine = m.ta.Line()
 }
 
 func (m *model) resize() {
@@ -175,6 +332,28 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			return m, nil
 		}
+
+	case tea.MouseMsg:
+		// Editör panosunda tekerlek: imleci taşı ki önizleme aynı satıra eşlenebilsin
+		// (textarea'nın kendi kaydırma konumu dışarıya açık değil).
+		if m.focus == focusEditor && m.mode != modePreview {
+			const step = 3
+			switch msg.Button {
+			case tea.MouseButtonWheelUp:
+				for i := 0; i < step; i++ {
+					m.ta.CursorUp()
+				}
+			case tea.MouseButtonWheelDown:
+				for i := 0; i < step; i++ {
+					m.ta.CursorDown()
+				}
+			default:
+				return m, nil
+			}
+			m.lastLine = m.ta.Line()
+			m.syncPreviewToCursor()
+			return m, nil
+		}
 	}
 
 	// route to focused component
@@ -185,10 +364,20 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.ta.Value() != m.lastValue {
 			m.dirty = true
 			m.renderPreview()
+			m.syncPreviewToCursor()
 		}
+		if l := m.ta.Line(); l != m.lastLine {
+			m.lastLine = l
+			m.syncPreviewToCursor()
+		}
+		m.lastY = m.vp.YOffset
 	} else {
 		m.vp, cmd = m.vp.Update(msg)
 		cmds = append(cmds, cmd)
+		if m.vp.YOffset != m.lastY {
+			m.lastY = m.vp.YOffset
+			m.syncCursorToPreview()
+		}
 	}
 	return m, tea.Batch(cmds...)
 }
@@ -264,6 +453,8 @@ func (m model) helpView() string {
 		"  Tab        bölünmüş modda odak (editör ↔ önizleme kaydırma)\n" +
 		"  Ctrl+G/F1  bu yardımı aç/kapat\n" +
 		"  Ctrl+Q     çık\n\n" +
+		"  Bölünmüş modda iki pano satır satır eşlenir: hangi panoyu\n" +
+		"  kaydırırsan diğeri aynı içeriğe hizalanır.\n\n" +
 		"  Kullanım:  cemd [dosya.md]\n\n" +
 		statusStyle.Render("  kapatmak için Ctrl+G")
 	return lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, paneBorder.Padding(1, 3).Render(h))
