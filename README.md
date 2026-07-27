@@ -23,7 +23,8 @@ Bağlantılar her zaman **en son sürümü** doğrudan indirir:
 | 🪟 Windows | [Kurulum (.exe)](https://github.com/cememir/cemd/releases/latest/download/cemd_win_setup.exe) · [Taşınabilir](https://github.com/cememir/cemd/releases/latest/download/cemd_win_portable.exe) |
 | 🍎 macOS | [.dmg](https://github.com/cememir/cemd/releases/latest/download/cemd_mac.dmg) |
 | 🐧 Linux | [.AppImage](https://github.com/cememir/cemd/releases/latest/download/cemd_linux.AppImage) · [.deb](https://github.com/cememir/cemd/releases/latest/download/cemd_linux.deb) |
-| 🤖 Android | [.apk](https://github.com/cememir/cemd/releases/latest/download/cemd.apk) |
+| 🤖 Android | [.apk](https://github.com/cememir/cemd/releases/latest/download/cemd.apk) · [.aab](https://github.com/cememir/cemd/releases/latest/download/cemd.aab) |
+| 📱 iOS | [.ipa (imzasız)](https://github.com/cememir/cemd/releases/latest/download/cemd_ios_unsigned.ipa) — AltStore/Sideloadly ile yan yükleme |
 | ⌨️ Terminal (CLI) | [Linux x64](https://github.com/cememir/cemd/releases/latest/download/cemd_linux_amd64.tar.gz) · [Linux arm64](https://github.com/cememir/cemd/releases/latest/download/cemd_linux_arm64.tar.gz) · [macOS arm64](https://github.com/cememir/cemd/releases/latest/download/cemd_darwin_arm64.tar.gz) · [macOS x64](https://github.com/cememir/cemd/releases/latest/download/cemd_darwin_amd64.tar.gz) · [Windows x64](https://github.com/cememir/cemd/releases/latest/download/cemd_windows_amd64.zip) |
 
 > Sürüm numaraları tarih-saat biçimindedir: `YYYYMMDD.HHMMSS` (ör. `20260727.151621`).
@@ -83,7 +84,8 @@ GUI, tek bir web tabanlı çekirdekten tüm platformlara paketlenir (GitHub Acti
 | Windows | `.exe` (kurulum + taşınabilir) | Electron |
 | macOS | `.dmg`, `.zip` | Electron |
 | Linux | `.AppImage`, `.deb` | Electron |
-| Android | `.apk` | Capacitor |
+| Android | `.apk`, `.aab` | Capacitor |
+| iOS | `.ipa` (imzasız) | Capacitor |
 | Web | tarayıcıda çalışır | aynı çekirdek |
 
 Hazır paketler [Releases](https://github.com/cememir/cemd/releases) sayfasında.
@@ -94,7 +96,42 @@ cd gui
 npm install
 npx cap add android
 npx cap sync android
-cd android && ./gradlew assembleDebug   # app-debug.apk
+npx capacitor-assets generate --android     # ikonları assets/icon.png'den üret
+cd android && ./gradlew assembleDebug       # app-debug.apk
+```
+
+#### Android — imzalı sürüm
+CI, aşağıdaki GitHub secret'ları tanımlıysa **imzalı APK + AAB** üretir; tanımlı değilse debug APK'ya düşer.
+
+| Secret | İçerik |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | `base64 -w0 cemd.keystore` çıktısı |
+| `ANDROID_KEYSTORE_PASSWORD` | keystore parolası |
+| `ANDROID_KEY_ALIAS` | anahtar takma adı |
+| `ANDROID_KEY_PASSWORD` | anahtar parolası |
+
+Keystore üretimi:
+```bash
+keytool -genkeypair -v -keystore cemd.keystore -alias cemd \
+        -keyalg RSA -keysize 2048 -validity 10000
+base64 -w0 cemd.keystore    # çıktıyı ANDROID_KEYSTORE_BASE64 secret'ına yapıştır
+```
+
+#### iOS (imzasız)
+`ios-release` iş akışı macOS runner'da imzasız `.ipa` üretir. App Store'a yüklenemez;
+AltStore / Sideloadly ile yan yüklenir. Yerel derleme (macOS + Xcode gerekir):
+```bash
+cd gui && npx cap add ios && npx cap sync ios
+open ios/App/App.xcworkspace
+```
+
+## Uygulama ikonu
+Kaynak: `gui/assets/icon.svg` → `icon.png` (1024×1024) + `splash.png` (2732×2732).
+Electron ikonu doğrudan bu PNG'den, Android/iOS ikonları CI'da `capacitor-assets` ile üretilir.
+İkonu değiştirirsen:
+```bash
+cd gui/assets && convert -background none icon.svg -resize 1024x1024 icon.png
+cp icon.png ../renderer/icon.png
 ```
 
 ## Lisans

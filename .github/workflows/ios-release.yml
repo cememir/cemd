@@ -1,0 +1,53 @@
+name: ios-release
+
+# Tarih-saat etiketinde iOS uygulamasını İMZASIZ derler ve .ipa olarak Release'e ekler.
+# İmzasız paket App Store'a yüklenemez; AltStore/Sideloadly gibi araçlarla yan yüklenir.
+on:
+  push:
+    tags:
+      - "[0-9]*"
+
+permissions:
+  contents: write
+
+jobs:
+  ipa:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: gui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm ci
+      - name: iOS platformunu ekle
+        run: npx cap add ios
+      - name: Web varlıklarını senkronla
+        run: npx cap sync ios
+      - name: Uygulama ikonlarını üret
+        run: npx --no-install capacitor-assets generate --ios --iconBackgroundColor "#0d1017" --splashBackgroundColor "#0d1017"
+      - name: İmzasız derle
+        run: |
+          cd ios/App
+          xcodebuild \
+            -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
+      - name: IPA paketle
+        run: |
+          cd ios/App
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/App.app
+          zip -qry "$GITHUB_WORKSPACE/gui/cemd_ios_unsigned.ipa" Payload
+      - name: Release'e yükle
+        uses: softprops/action-gh-release@v2
+        with:
+          files: gui/cemd_ios_unsigned.ipa
+          fail_on_unmatched_files: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

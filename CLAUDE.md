@@ -27,15 +27,17 @@ gui/preload.js             # contextBridge köprüsü (window.cemd)
 gui/renderer/              # ORTAK ÇEKİRDEK — Electron + Android + web aynısını kullanır
   index.html, style.css, app.js
   vendor/                  # marked, purify, mermaid — VENDOR'LU, CDN YOK
+gui/assets/                # ikon kaynağı: icon.svg → icon.png (1024) + splash.png (2732)
 gui/capacitor.config.json  # webDir: "renderer"
-.github/workflows/         # release (Go) · gui-release (Electron) · android-release · ci
+.github/workflows/         # release (Go) · gui-release (Electron) · android-release · ios-release · ci
 ```
 
 ## Sürümleme ve yayın
 
 - Sürüm etiketi = **tarih-saat**: `YYYYMMDD.HHMMSS` (ör. `20260727.152620`). SemVer kullanılmıyor.
-- Tek bir tag push'u **üç workflow'u birden** tetikler (`on: push: tags: ["[0-9]*"]`):
-  `release.yml` (Go, 6 platform) + `gui-release.yml` (Electron, 3 OS) + `android-release.yml` (APK).
+- Tek bir tag push'u **dört workflow'u birden** tetikler (`on: push: tags: ["[0-9]*"]`):
+  `release.yml` (Go, 6 platform) + `gui-release.yml` (Electron, 3 OS) + `android-release.yml`
+  (APK/AAB) + `ios-release.yml` (imzasız IPA).
 - Yayın komutu:
   ```bash
   TAG=$(date +%Y%m%d.%H%M%S); git tag "$TAG" && git push origin "$TAG"
@@ -46,7 +48,7 @@ gui/capacitor.config.json  # webDir: "renderer"
 ### Sabit çıktı adları (README'deki `releases/latest/download/...` linkleri buna bağlı)
 
 `cemd_win_setup.exe` · `cemd_win_portable.exe` · `cemd_mac.dmg` · `cemd_mac.zip` ·
-`cemd_linux.AppImage` · `cemd_linux.deb` · `cemd.apk` ·
+`cemd_linux.AppImage` · `cemd_linux.deb` · `cemd.apk` · `cemd.aab` · `cemd_ios_unsigned.ipa` ·
 `cemd_{linux,darwin,windows}_{amd64,arm64}.{tar.gz,zip}`
 
 > Bu adlar `gui/package.json` → `build.artifactName` / `nsis.artifactName` / `portable.artifactName`
@@ -61,6 +63,30 @@ cd gui && npm install && npm start     # GUI geliştirme
 cd gui && npm run dist                 # bu platform için paket
 cd gui && npx cap add android && npx cap sync android && cd android && ./gradlew assembleDebug
 ```
+
+## İkon zinciri
+
+Tek kaynak: **`gui/assets/icon.svg`**. Türevler ondan üretilir, elle çizilmez:
+
+- `gui/assets/icon.png` (1024×1024) — Electron pencere ikonu + electron-builder (`linux/win/mac.icon`)
+- `gui/assets/splash.png` (2732×2732) — mobil açılış ekranı
+- `gui/renderer/icon.png` — web/Android favicon (`renderer/` dışına referans verilemez, kopya zorunlu)
+- Android/iOS mipmap'leri **CI'da** `capacitor-assets generate` ile üretilir (repoda tutulmaz)
+
+```bash
+cd gui/assets && convert -background none icon.svg -resize 1024x1024 icon.png && cp icon.png ../renderer/icon.png
+```
+
+> Gradyanlı üretimde ImageMagick'in SVG delegesi `linearGradient`'i düz renge çeviriyor; gradyan
+> gerekiyorsa `-sparse-color barycentric` ile arka planı ayrı üretip glif'i üstüne bindir.
+> `-rotate 45` + crop yöntemi köşeleri kırpar — kullanma.
+
+## Android imzalama
+
+CI, `ANDROID_KEYSTORE_BASE64` secret'ı **tanımlıysa** imzalı APK + AAB üretir (`assembleRelease
+bundleRelease`), tanımlı değilse debug APK'ya düşer. `signingConfigs` bloğu, Capacitor'ın ürettiği
+`android/app/build.gradle`'a CI adımında **eklenir** (repoda android/ dizini tutulmuyor).
+Gerekli secret'lar README'de.
 
 ## Kod kuralları (bu projeye özel)
 

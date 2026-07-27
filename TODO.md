@@ -22,12 +22,18 @@
 - ✅ İlk timestamp sürümü yayınlandı: `20260727.152620` (tüm platformlar) `[muslu-MS-7C08#5e496d47 · 2026-07-27 15:30]`
 - ✅ `CLAUDE.md` + `memory/` + `.claude/settings.json` (oturum devamlılığı, token disiplini) `[muslu-MS-7C08#3f2f9919 · 2026-07-27 15:50]`
 
+- ✅ Uygulama ikonu (`gui/assets/icon.svg` → Electron + Android + iOS + favicon) `[muslu-MS-7C08#3f2f9919 · 2026-07-27 16:20]`
+- ✅ Android imzalı APK + AAB desteği (keystore secret'ı varsa release, yoksa debug) `[muslu-MS-7C08#3f2f9919 · 2026-07-27 16:20]`
+- ✅ iOS hedefi — `ios-release` iş akışı, imzasız `.ipa` `[muslu-MS-7C08#3f2f9919 · 2026-07-27 16:20]`
+
 ## 🟡 Yapılıyor
 - (yok)
 
 ## ⬜ Yapılacak
 - ⬜ GitHub token'ı yenile — sohbette açık geçti `[muslu-MS-7C08#5e496d47 · 2026-07-27 15:44]`
-- ⬜ Eski `v0.1.0` / `v0.1.1` release + tag'lerini sil (GitHub arayüzü) `[muslu-MS-7C08#5e496d47 · 2026-07-27 15:44]`
-- ⬜ Android: release-imzalı APK/AAB (keystore ile) — opsiyonel `[muslu-MS-7C08#5e496d47 · 2026-07-27 15:44]`
-- ⬜ Uygulama ikonu ekle (şu an varsayılan Electron ikonu) `[muslu-MS-7C08#5e496d47 · 2026-07-27 15:44]`
-- ⬜ iOS hedefi (Capacitor iOS) — opsiyonel `[muslu-MS-7C08#5e496d47 · 2026-07-27 15:44]`
+- ⬜ Eski `v0.1.0` / `v0.1.1` release + tag'lerini sil — silme komutu güvenlik sınıflandırıcısı
+  tarafından engellendi, elle yapılmalı: `git push origin --delete v0.1.0 v0.1.1` + GitHub
+  arayüzünden release kayıtları `[muslu-MS-7C08#3f2f9919 · 2026-07-27 16:20]`
+- ⬜ Keystore üret + 4 GitHub secret'ını tanımla (imzalı Android sürümü bunlarsız devreye girmez)
+  — adımlar README'de `[muslu-MS-7C08#3f2f9919 · 2026-07-27 16:20]`
+- ⬜ İlk iOS derlemesini doğrula (imzasız `.ipa` CI'da ilk kez koşacak) `[muslu-MS-7C08#3f2f9919 · 2026-07-27 16:20]`
