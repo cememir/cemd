@@ -36,4 +36,6 @@
   arayüzünden release kayıtları `[muslu-MS-7C08#3f2f9919 · 2026-07-27 16:20]`
 - ⬜ Keystore üret + 4 GitHub secret'ını tanımla (imzalı Android sürümü bunlarsız devreye girmez)
   — adımlar README'de `[muslu-MS-7C08#3f2f9919 · 2026-07-27 16:20]`
-- ⬜ İlk iOS derlemesini doğrula (imzasız `.ipa` CI'da ilk kez koşacak) `[muslu-MS-7C08#3f2f9919 · 2026-07-27 16:20]`
+- ⬜ iOS `.ipa`'yı gerçek cihazda yan yükleyerek dene (CI derlemesi çalışıyor, cihaz testi yapılmadı) `[muslu-MS-7C08#3f2f9919 · 2026-07-27 17:00]`
+- ⬜ GUI sürüm etiketi: `package.json` hâlâ `0.1.1`, "Hakkında" penceresi bunu gösteriyor — tarih-saat
+  sürümü semver'a uymadığı için CI'da enjekte edilmiyor `[muslu-MS-7C08#3f2f9919 · 2026-07-27 17:00]`

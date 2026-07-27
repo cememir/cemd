@@ -14,7 +14,11 @@ için çıktı; README'deki `releases/latest/download/...` linkleri çalışıyo
 2026-07-27 16:20'de ikon zinciri, imzalı Android (APK+AAB) desteği ve iOS hedefi de eklendi —
 kod tarafında TODO boşaldı. Kalan maddeler **kod değil, hesap/ortam işi**: GitHub token yenileme,
 eski `v0.1.0`/`v0.1.1` tag+release temizliği (silme komutu güvenlik sınıflandırıcısınca engellendi,
-elle yapılmalı), keystore + 4 GitHub secret'ının tanımlanması, ilk iOS derlemesinin doğrulanması.
+elle yapılmalı), keystore + 4 GitHub secret'ının tanımlanması.
+
+`20260727.165422` sürümü yayınlandı: dört iş akışı da yeşil, 15 dosya (iOS `.ipa` dahil — imzasız
+iOS derlemesi CI'da **çalışıyor**, cihazda denenmedi). Keystore secret'ları tanımlı olmadığı için
+`cemd.aab` henüz üretilmiyor, Android debug APK'ya düşüyor.
 Güncel liste ve oturum etiketleri [[TODO.md]] dosyasında.
 
 **Why:** Yeni oturumda "ne eksik" diye tüm depoyu taramak token israfı; ana iskelet bitti, sıfırdan
