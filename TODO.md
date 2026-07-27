@@ -32,6 +32,7 @@
 
 - ✅ Örnek dosyalar (md, mermaid, .mmd, animasyonlu SVG) — kurulumla gelir + araç çubuğu listesi `[muslu-MS-7C08#3f2f9919 · 2026-07-27 17:30]`
 - ✅ Ham HTML/SVG bloklarının boş satırda parçalanması düzeltildi (Go + JS, testli) `[muslu-MS-7C08#3f2f9919 · 2026-07-27 17:30]`
+- ✅ Sürüm `20260727.172621` yayınlandı — 4 iş akışı yeşil, 15 dosya; APK telefona aktarıldı `[muslu-MS-7C08#3f2f9919 · 2026-07-27 17:35]`
 
 ## 🟡 Yapılıyor
 - (yok)
@@ -41,8 +42,10 @@
 - ⬜ Eski `v0.1.0` / `v0.1.1` release + tag'lerini sil — silme komutu güvenlik sınıflandırıcısı
   tarafından engellendi, elle yapılmalı: `git push origin --delete v0.1.0 v0.1.1` + GitHub
   arayüzünden release kayıtları `[muslu-MS-7C08#3f2f9919 · 2026-07-27 16:20]`
-- ⬜ Keystore üret + 4 GitHub secret'ını tanımla (imzalı Android sürümü bunlarsız devreye girmez)
-  — adımlar README'de `[muslu-MS-7C08#3f2f9919 · 2026-07-27 16:20]`
+- ⬜ **Keystore üret + 4 GitHub secret'ını tanımla — acil.** Secret'lar tanımlı olmadığı için CI her
+  koşuda **yeni bir debug anahtarı** üretiyor; imza her sürümde değiştiğinden telefonda güncelleme
+  "ayrıştırma sorunu" verip başarısız oluyor, her seferinde kaldırıp kurmak gerekiyor. Sabit keystore
+  bunu kalıcı çözer. Adımlar README'de `[muslu-MS-7C08#3f2f9919 · 2026-07-27 17:40]`
 - ⬜ iOS `.ipa`'yı gerçek cihazda yan yükleyerek dene (CI derlemesi çalışıyor, cihaz testi yapılmadı) `[muslu-MS-7C08#3f2f9919 · 2026-07-27 17:00]`
 - ⬜ GUI sürüm etiketi: `package.json` hâlâ `0.1.1`, "Hakkında" penceresi bunu gösteriyor — tarih-saat
   sürümü semver'a uymadığı için CI'da enjekte edilmiyor `[muslu-MS-7C08#3f2f9919 · 2026-07-27 17:00]`

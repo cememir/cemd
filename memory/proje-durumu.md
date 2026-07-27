@@ -19,6 +19,11 @@ elle yapılmalı), keystore + 4 GitHub secret'ının tanımlanması.
 `20260727.165422` sürümü yayınlandı: dört iş akışı da yeşil, 15 dosya (iOS `.ipa` dahil — imzasız
 iOS derlemesi CI'da **çalışıyor**, cihazda denenmedi). Keystore secret'ları tanımlı olmadığı için
 `cemd.aab` henüz üretilmiyor, Android debug APK'ya düşüyor.
+
+**Bilinen tuzak:** Secret'sız CI her koşuda yeni bir "Android Debug" sertifikası üretiyor
+(`20260727.172621` APK'sının sertifikası derleme anında, 17:28'de oluşmuş). İmza her sürümde
+değiştiği için telefonda üzerine güncelleme "ayrıştırma sorunu" verip başarısız oluyor —
+uygulamayı kaldırıp kurmak gerekiyor. Sabit keystore + 4 secret bunu kalıcı çözer.
 Güncel liste ve oturum etiketleri [[TODO.md]] dosyasında.
 
 **Why:** Yeni oturumda "ne eksik" diye tüm depoyu taramak token israfı; ana iskelet bitti, sıfırdan
