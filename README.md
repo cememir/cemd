@@ -11,6 +11,8 @@ gösterir. Tek statik binary — Linux, macOS ve Windows'ta kurulum gerektirmede
 - 🔗 **Satır senkronlu kaydırma** — hangi panoyu kaydırırsan diğeri aynı içeriğe hizalanır
 - 🎨 Güzel Markdown render (kod blokları, tablolar, listeler, alıntılar)
 - 🔀 Üç görünüm modu: bölünmüş / sadece düzenle / sadece önizleme (`Ctrl+E`)
+- ↩️ Geri/ileri al, satır taşıma-çoğaltma-silme, liste maddelerinin otomatik devamı
+- 🔎 Belge içinde arama (ileri/geri, başa sarmalı)
 - 🖱️ Fare ile kaydırma, satır numaraları
 - 🌗 Terminal temasına göre otomatik açık/koyu stil
 - 📦 Tek binary, bağımlılıksız — Linux / macOS / Windows (x86_64 + ARM64)
@@ -56,9 +58,16 @@ cemd notlar.md    # dosyayı aç
 ```
 
 ### Tuşlar
+Tam liste uygulamada `Ctrl+G` ile açılır.
+
 | Tuş | İşlev |
 |-----|-------|
-| `Ctrl+S` | Kaydet |
+| `Ctrl+O` / `Ctrl+S` / `F2` | Aç · kaydet · farklı kaydet |
+| `Ctrl+Z` / `Ctrl+Y` | Geri al · ileri al (hızlı yazma tek adımda toplanır) |
+| `Ctrl+F` / `Ctrl+N` / `Ctrl+P` | Ara · sonraki · önceki eşleşme |
+| `Ctrl+D` / `Ctrl+K` | Satırı çoğalt · sil |
+| `Alt+↑` / `Alt+↓` | Satırı yukarı / aşağı taşı |
+| `Enter` | Liste, görev ve alıntı maddelerini sürdürür (numaralı listede sayaç artar) |
 | `Ctrl+E` | Görünüm değiştir (bölünmüş → düzenle → önizleme) |
 | `Tab` | Bölünmüş modda odak (editör ↔ önizleme kaydırma) |
 | `Ctrl+G` / `F1` | Yardım |

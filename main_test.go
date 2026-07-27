@@ -139,6 +139,80 @@ func TestBaglantiTanimlari(t *testing.T) {
 	}
 }
 
+func TestSatirIslemleri(t *testing.T) {
+	l := []string{"bir", "iki", "üç"}
+	if got := strings.Join(duplicateLine(l, 1), "|"); got != "bir|iki|iki|üç" {
+		t.Errorf("duplicateLine = %q", got)
+	}
+	if got := strings.Join(deleteLine(l, 0), "|"); got != "iki|üç" {
+		t.Errorf("deleteLine = %q", got)
+	}
+	if got := strings.Join(deleteLine([]string{"tek"}, 0), "|"); got != "" {
+		t.Errorf("son satır silinince boş belge kalmalı, %q geldi", got)
+	}
+	if got, r := moveLine(l, 2, -1); strings.Join(got, "|") != "bir|üç|iki" || r != 1 {
+		t.Errorf("moveLine yukarı = %q, satır %d", strings.Join(got, "|"), r)
+	}
+	if got, r := moveLine(l, 0, -1); strings.Join(got, "|") != "bir|iki|üç" || r != 0 {
+		t.Errorf("ilk satır yukarı taşınamamalı: %q, satır %d", strings.Join(got, "|"), r)
+	}
+	if got, r := moveLine(l, 2, 1); strings.Join(got, "|") != "bir|iki|üç" || r != 2 {
+		t.Errorf("son satır aşağı taşınamamalı: %q, satır %d", strings.Join(got, "|"), r)
+	}
+	// özgün dilim değişmemeli
+	if strings.Join(l, "|") != "bir|iki|üç" {
+		t.Errorf("kaynak dilim değişti: %q", strings.Join(l, "|"))
+	}
+}
+
+func TestListeDevami(t *testing.T) {
+	kontrol := []struct {
+		satır, işaret string
+		boş           bool
+	}{
+		{"- madde", "- ", false},
+		{"  * madde", "  * ", false},
+		{"3. üç", "4. ", false},
+		{"2) iki", "3) ", false},
+		{"- [x] bitti", "- [ ] ", false},
+		{"> alıntı", "> ", false},
+		{"- ", "", true},
+		{"1. ", "", true},
+		{"düz metin", "", false},
+	}
+	for _, k := range kontrol {
+		işaret, boş := nextMarker(k.satır)
+		if işaret != k.işaret || boş != k.boş {
+			t.Errorf("nextMarker(%q) = (%q, %v), beklenen (%q, %v)", k.satır, işaret, boş, k.işaret, k.boş)
+		}
+	}
+}
+
+func TestAramaVeKonum(t *testing.T) {
+	metin := "elma\narmut Elma\nerik"
+	if i := findFrom(metin, "elma", 0, false); i != 0 {
+		t.Errorf("ilk eşleşme = %d, beklenen 0", i)
+	}
+	if i := findFrom(metin, "elma", 4, false); i != 11 {
+		t.Errorf("harf duyarsız ikinci eşleşme = %d, beklenen 11", i)
+	}
+	if i := findFrom(metin, "elma", 12, false); i != 0 {
+		t.Errorf("sona gelince başa sarmalı, %d geldi", i)
+	}
+	if i := findFrom(metin, "elma", 11, true); i != 0 {
+		t.Errorf("geri arama = %d, beklenen 0", i)
+	}
+	if i := findFrom(metin, "yok", 0, false); i != -1 {
+		t.Errorf("bulunmayan metin = %d, beklenen -1", i)
+	}
+	if r, c := offsetToRowCol(metin, 11); r != 1 || c != 6 {
+		t.Errorf("offsetToRowCol(11) = (%d,%d), beklenen (1,6)", r, c)
+	}
+	if r, c := offsetToRowCol(metin, 0); r != 0 || c != 0 {
+		t.Errorf("offsetToRowCol(0) = (%d,%d), beklenen (0,0)", r, c)
+	}
+}
+
 func TestBosBelgeCokmez(t *testing.T) {
 	m := model{}
 	m.blocks = blocksOf(t, "")

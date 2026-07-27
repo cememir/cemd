@@ -39,8 +39,10 @@
 - ✅ GUI: HTML dışa aktarma, yazdırma/PDF, taslak kurtarma, son dosyalar, sürükle-bırak, kapanış koruması `[muslu-MS-7C08#3f2f9919 · 2026-07-27 18:25]`
 - ✅ Android imza anahtarı üretildi (~/.keys/cemd.keystore) `[muslu-MS-7C08#3f2f9919 · 2026-07-27 17:38]`
 
+- ✅ Terminal: geri/ileri al, arama (Ctrl+F/N/P), satır işlemleri, liste devamı, aç/farklı kaydet istemi `[muslu-MS-7C08#3f2f9919 · 2026-07-27 18:50]`
+
 ## 🟡 Yapılıyor
-- 🟡 Terminal sürümüne aynı işlev derinliği: geri/ileri al, arama, satır işlemleri, liste devamı `[muslu-MS-7C08#3f2f9919 · 2026-07-27 18:25]`
+- (yok)
 
 ## ⬜ Yapılacak
 - ⬜ GitHub token'ı yenile — sohbette açık geçti `[muslu-MS-7C08#5e496d47 · 2026-07-27 15:44]`
