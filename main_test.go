@@ -96,6 +96,19 @@ func TestSatirEslemesiGidisDonus(t *testing.T) {
 	}
 }
 
+func TestBaglantiTanimlari(t *testing.T) {
+	lines := []string{"[a]: https://a", "metin [b][a]", "  [c]: https://c"}
+	if got := linkDefs(lines); got != "[a]: https://a\n  [c]: https://c" {
+		t.Errorf("linkDefs = %q", got)
+	}
+	if !onlyLinkDefs("[a]: https://a\n[b]: https://b") {
+		t.Error("yalnız tanımdan oluşan blok tanınmadı")
+	}
+	if onlyLinkDefs("[a]: https://a\nmetin") {
+		t.Error("metin içeren blok tanım bloğu sayıldı")
+	}
+}
+
 func TestBosBelgeCokmez(t *testing.T) {
 	m := model{}
 	m.blocks = blocksOf(t, "")

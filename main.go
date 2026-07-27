@@ -115,9 +115,34 @@ func (m *model) buildRenderer() {
 }
 
 var (
-	listRe  = regexp.MustCompile(`^\s*([-*+]|\d+[.)])\s`)
-	fenceRe = regexp.MustCompile("^(```|~~~)")
+	listRe    = regexp.MustCompile(`^\s*([-*+]|\d+[.)])\s`)
+	fenceRe   = regexp.MustCompile("^(```|~~~)")
+	linkDefRe = regexp.MustCompile(`^\s*\[[^\]]+\]:\s`)
 )
+
+// linkDefs belgedeki bağlantı tanımlarını toplar. Bloklar ayrı ayrı render
+// edildiği için tanımlar her bloğun sonuna eklenir, yoksa `[metin][ref]`
+// biçimindeki bağlantılar çözülemez.
+func linkDefs(lines []string) string {
+	var defs []string
+	for _, l := range lines {
+		if linkDefRe.MatchString(l) {
+			defs = append(defs, l)
+		}
+	}
+	return strings.Join(defs, "\n")
+}
+
+// onlyLinkDefs blok yalnızca bağlantı tanımlarından oluşuyorsa true döner;
+// bu bloklar çıktıya yazılmaz (kaynakta görünür, render'da görünmez).
+func onlyLinkDefs(src string) bool {
+	for _, l := range strings.Split(src, "\n") {
+		if strings.TrimSpace(l) != "" && !linkDefRe.MatchString(l) {
+			return false
+		}
+	}
+	return true
+}
 
 // fencePrefix satır bir kod çiti başlatıyorsa çit işaretini döndürür.
 func fencePrefix(line string) string {
@@ -169,20 +194,25 @@ func splitBlocks(lines []string) []block {
 
 // renderBlock tek bir bloğu render eder; sonuç blok kaynağına göre önbelleklenir,
 // böylece yazarken yalnızca değişen blok yeniden render edilir.
-func (m *model) renderBlock(src string) string {
-	if v, ok := m.cache[src]; ok {
+func (m *model) renderBlock(src, defs string) string {
+	key := defs + "\x00" + src
+	if v, ok := m.cache[key]; ok {
 		return v
+	}
+	in := src
+	if defs != "" {
+		in = src + "\n\n" + defs
 	}
 	out := src
 	if m.renderer != nil {
-		if s, err := m.renderer.Render(src); err == nil {
+		if s, err := m.renderer.Render(in); err == nil {
 			out = strings.Trim(s, "\n")
 		}
 	}
 	if m.cache == nil || len(m.cache) > 512 {
 		m.cache = map[string]string{}
 	}
-	m.cache[src] = out
+	m.cache[key] = out
 	return out
 }
 
@@ -195,13 +225,20 @@ func (m model) paneWidth() int {
 
 func (m *model) renderPreview() {
 	src := m.ta.Value()
-	bs := splitBlocks(strings.Split(src, "\n"))
+	lines := strings.Split(src, "\n")
+	all := splitBlocks(lines)
+	defs := linkDefs(lines)
+	var bs []block
 	var sb strings.Builder
 	line := 0
-	for i := range bs {
-		r := m.renderBlock(bs[i].src)
+	for _, b := range all {
+		if onlyLinkDefs(b.src) {
+			continue // tanım blokları render edilmez
+		}
+		r := m.renderBlock(b.src, defs)
 		n := strings.Count(r, "\n") + 1
-		bs[i].outStart, bs[i].outLines = line, n
+		b.outStart, b.outLines = line, n
+		bs = append(bs, b)
 		sb.WriteString(r)
 		sb.WriteString("\n\n") // bloklar arası boşluk
 		line += n + 1
