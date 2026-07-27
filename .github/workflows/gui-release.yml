@@ -1,0 +1,43 @@
+name: gui-release
+
+# v* etiketinde GUI (Electron) uygulamasını Linux/macOS/Windows için paketler
+# ve binary'leri aynı GitHub Release'e ekler.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-gui:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: gui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm ci
+      - name: Paketle
+        run: npx --no-install electron-builder --publish never
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Release'e yükle
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            gui/dist/*.AppImage
+            gui/dist/*.deb
+            gui/dist/*.exe
+            gui/dist/*.dmg
+            gui/dist/*.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
