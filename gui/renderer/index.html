@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:">
+<title>cemd</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="split">
+  <div class="toolbar">
+    <span class="brand">cemd</span>
+    <button data-act="new" title="Yeni (Ctrl+N)">Yeni</button>
+    <button data-act="open" title="Aç (Ctrl+O)">Aç</button>
+    <button data-act="save" title="Kaydet (Ctrl+S)">Kaydet</button>
+    <span class="sep"></span>
+    <button data-fmt="bold" title="Kalın"><b>B</b></button>
+    <button data-fmt="italic" title="İtalik"><i>I</i></button>
+    <button data-fmt="h" title="Başlık">H</button>
+    <button data-fmt="link" title="Bağlantı">🔗</button>
+    <button data-fmt="code" title="Kod">&lt;/&gt;</button>
+    <button data-fmt="quote" title="Alıntı">❝</button>
+    <button data-fmt="ul" title="Liste">•</button>
+    <button data-fmt="mermaid" title="Mermaid diyagramı">◆</button>
+    <span class="spacer"></span>
+    <span class="fname" id="fname">adsız.md</span>
+    <button data-act="mode" id="modeBtn" title="Görünüm (Ctrl+1/2/3)">Bölünmüş</button>
+    <button data-act="theme" title="Tema (Ctrl+D)">◐</button>
+  </div>
+
+  <div class="panes">
+    <textarea id="editor" spellcheck="false" placeholder="# Markdown yaz…&#10;&#10;```mermaid&#10;graph TD; A-->B;&#10;```"></textarea>
+    <div class="split"></div>
+    <div id="preview" class="markdown-body"></div>
+  </div>
+
+  <div class="status">
+    <span id="stWords">0 kelime</span>
+    <span id="stLines">1 satır</span>
+    <span class="spacer"></span>
+    <span id="stState">kaydedildi</span>
+  </div>
+
+  <script src="vendor/marked.min.js"></script>
+  <script src="vendor/purify.min.js"></script>
+  <script src="vendor/mermaid.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+// Renderer'a güvenli API köprüsü (contextIsolation).
+const { contextBridge, ipcRenderer } = require("electron");
+
+contextBridge.exposeInMainWorld("cemd", {
+  openDialog: () => ipcRenderer.invoke("dialog:open"),
+  saveAs: (content) => ipcRenderer.invoke("dialog:saveas", content),
+  write: (path, content) => ipcRenderer.invoke("file:write", { path, content }),
+  // ana süreçten gelen olaylar
+  onOpen: (cb) => ipcRenderer.on("file:open", (_e, data) => cb(data)),
+  onMenu: (cb) => {
+    ipcRenderer.on("menu:new", () => cb("new"));
+    ipcRenderer.on("menu:open", () => cb("open"));
+    ipcRenderer.on("menu:save", () => cb("save"));
+    ipcRenderer.on("menu:saveas", () => cb("saveas"));
+    ipcRenderer.on("menu:theme", () => cb("theme"));
+    ipcRenderer.on("menu:mode", (_e, m) => cb("mode:" + m));
+  },
+});
