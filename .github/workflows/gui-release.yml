@@ -26,7 +26,8 @@ jobs:
           node-version: "20"
       - run: npm ci
       - name: Sürüm etiketini pakete yaz
-        run: node -e "require('fs').writeFileSync('version.json', JSON.stringify({version: process.env.GITHUB_REF_NAME}))"
+        run: |
+          node -e "require('fs').writeFileSync('version.json', JSON.stringify({version: process.env.GITHUB_REF_NAME}))"
       - name: Paketle
         run: npx --no-install electron-builder --publish never
         env:
