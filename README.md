@@ -134,6 +134,8 @@ Tam liste uygulamada **F1** ile açılır (araç çubuğundaki **?** düğmesi d
 ### Diğer masaüstü işlevleri
 
 - **Son dosyalar** — Dosya menüsünde son 10 belge (var olmayanlar listeden düşer)
+- **Otomatik yenileme** — açık dosya başka bir programda değişirse son hali yüklenir ve bildirilir;
+  kaydedilmemiş değişikliğiniz varsa önce sorulur
 - **Sürükle-bırak** — pencereye bırakılan `.md` / `.mmd` / `.svg` dosyası açılır
 - **Kapanış koruması** — kaydedilmemiş değişiklik varsa "Kaydet ve çık / Kaydetmeden çık / Vazgeç"
 - **Taslak kurtarma** — yazılan metin sürekli yerel depoya yazılır; dosya açık değilken uygulama

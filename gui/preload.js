@@ -7,6 +7,8 @@ contextBridge.exposeInMainWorld("cemd", {
   saveHtml: (content, name) => ipcRenderer.invoke("dialog:savehtml", { content, name }),
   write: (path, content) => ipcRenderer.invoke("file:write", { path, content }),
   read: (path) => ipcRenderer.invoke("file:read", path),
+  watch: (path, content) => ipcRenderer.send("file:watch", { path, content }),
+  onChanged: (cb) => ipcRenderer.on("file:changed", (_e, data) => cb(data)),
   setDirty: (d) => ipcRenderer.send("state:dirty", d),
   version: () => ipcRenderer.invoke("app:version"),
   // ana süreçten gelen olaylar

@@ -33,6 +33,23 @@ function recentAç(p) {
   recentEkle(p);
 }
 
+/* ── Açık dosyayı izle ── */
+// watchFile (yoklama): editörlerin "geçici dosya + rename" kaydında fs.watch kopar.
+let izlenen = null, bilinen = null; // izlenen yol, diskte olduğunu bildiğimiz içerik
+function izle(p, content) {
+  if (izlenen) fs.unwatchFile(izlenen);
+  izlenen = p && path.isAbsolute(p) ? p : null;
+  bilinen = content;
+  if (!izlenen) return;
+  fs.watchFile(izlenen, { interval: 500 }, () => {
+    let yeni;
+    try { yeni = fs.readFileSync(p, "utf8"); } catch (e) { return; } // silindi/taşındı: editördeki kalsın
+    if (yeni === bilinen) return;
+    bilinen = yeni;
+    send("file:changed", { path: p, content: yeni });
+  });
+}
+
 function fileFromArgv(argv) {
   // İlk gerçek dosya argümanını bul (Electron/flag'leri atla)
   for (const a of argv.slice(1)) {
@@ -194,6 +211,7 @@ ipcMain.handle("dialog:saveas", async (_e, content) => {
 });
 ipcMain.handle("file:write", async (_e, { path: p, content }) => {
   fs.writeFileSync(p, content, "utf8");
+  if (p === izlenen) bilinen = content; // kendi kaydımız "değişti" sayılmasın
   recentEkle(p);
   return true;
 });
@@ -211,6 +229,7 @@ ipcMain.handle("dialog:savehtml", async (_e, { content, name }) => {
   fs.writeFileSync(r.filePath, content, "utf8");
   return r.filePath;
 });
+ipcMain.on("file:watch", (_e, { path: p, content }) => izle(p, content));
 ipcMain.on("state:dirty", (_e, d) => { kirli = !!d; });
 ipcMain.handle("app:version", async () => sürüm());
 

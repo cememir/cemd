@@ -216,6 +216,26 @@ function loadFile({ path, content }) {
   curPath = asMd === content ? path : null;
   fileName = String(path).split(/[\\/]/).pop() + (asMd === content ? "" : ".md");
   editor.value = asMd; dirty = false; render();
+  izle(path, content);
+}
+
+/* ── Diskte değişen dosya ── */
+let izlenenYol = null, bildirimT;
+function izle(path, content) {
+  izlenenYol = path;
+  if (isElectron) window.cemd.watch(path, content);
+}
+function diskteDeğişti({ path, content }) {
+  if (path !== izlenenYol) return;
+  if (dirty && decorate(path, content) !== editor.value &&
+      !confirm("Dosya diskte değişti. Kaydedilmemiş değişiklikleriniz silinip son hali yüklensin mi?")) return;
+  const { selectionStart, selectionEnd, scrollTop } = editor;
+  clearTimeout(taslakT); taslakSil();
+  loadFile({ path, content });
+  editor.setSelectionRange(selectionStart, selectionEnd); editor.scrollTop = scrollTop;
+  updateStatus();
+  $("degisti").hidden = false;
+  clearTimeout(bildirimT); bildirimT = setTimeout(() => { $("degisti").hidden = true; }, 4000);
 }
 
 /* ── Örnek dosyalar (examples.js içine gömülü) ── */
@@ -255,7 +275,7 @@ async function doSave() {
   return doSaveAs();
 }
 async function doSaveAs() {
-  if (isElectron) { const p = await window.cemd.saveAs(editor.value); if (p) { curPath = p; fileName = p.split(/[\\/]/).pop(); dirty = false; taslakSil(); updateStatus(); } return; }
+  if (isElectron) { const metin = editor.value, p = await window.cemd.saveAs(metin); if (p) { izle(p, metin); curPath = p; fileName = p.split(/[\\/]/).pop(); dirty = false; taslakSil(); updateStatus(); } return; }
   // web/Android: File System Access API varsa yerinde kaydet, yoksa indir
   if (window.showSaveFilePicker) {
     try {
@@ -270,7 +290,7 @@ async function doSaveAs() {
 }
 function doNew() {
   if (dirty && !confirm("Kaydedilmemiş değişiklikler var. Yeni dosya açılsın mı?")) return;
-  curPath = null; fileName = "adsız.md"; editor.value = ""; dirty = false; taslakSil(); render(); editor.focus();
+  curPath = null; fileName = "adsız.md"; editor.value = ""; dirty = false; izle(null); taslakSil(); render(); editor.focus();
 }
 
 /* ── Düzenleme çekirdeği ──
@@ -626,6 +646,7 @@ function toggleHelp(göster) {
 /* ana süreçten (yalnızca Electron) */
 if (isElectron) {
   window.cemd.onOpen((data) => loadFile(data));
+  window.cemd.onChanged(diskteDeğişti);
   window.cemd.onMenu((action) => {
     if (action === "new") doNew(); else if (action === "open") doOpen(); else if (action === "save") doSave();
     else if (action === "saveas") doSaveAs(); else if (action === "theme") toggleTheme();

@@ -39,3 +39,6 @@ keşif gerekmiyor.
 
 **How to apply:** Yeni bir istek gelirse önce `TODO.md`'yi oku, oradaki ⬜ maddelerle eşleştir.
 Mimari yeniden keşfi yapma — `CLAUDE.md` yeterli. Bkz. [[yayin-referanslari]], [[commit-stili]].
+
+GUI'ye diskte değişen dosyayı otomatik yenileme eklendi (main'de); yeni tag atılana dek yayınlanmış
+paketlerde ve kurulu uygulamada yok.

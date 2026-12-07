@@ -47,6 +47,7 @@
   `cemd.aab` üretildi ve APK sertifikası `CN=cemd` (artık "Android Debug" değil) `[muslu-MS-7C08#3f2f9919 · 2026-07-27 18:35]`
 - ✅ Eski `v0.1.0` / `v0.1.1` tag + release'leri silindi (kullanıcı tarafından; doğrulandı: uzakta
   yalnız 4 tarih-saat etiketi kaldı) `[muslu-MS-7C08#3f2f9919 · 2026-07-27 18:25]`
+- ✅ GUI: açık dosya diskte değişince kendiliğinden yenilenir (kaydedilmemiş değişiklik varsa sorar) `[the-muslu#278d0013 · 2026-12-07 13:32]`
 
 ## 🟡 Yapılıyor
 - (yok)
