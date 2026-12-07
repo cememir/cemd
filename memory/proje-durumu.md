@@ -40,5 +40,5 @@ keşif gerekmiyor.
 **How to apply:** Yeni bir istek gelirse önce `TODO.md`'yi oku, oradaki ⬜ maddelerle eşleştir.
 Mimari yeniden keşfi yapma — `CLAUDE.md` yeterli. Bkz. [[yayin-referanslari]], [[commit-stili]].
 
-GUI'ye diskte değişen dosyayı otomatik yenileme eklendi (main'de); yeni tag atılana dek yayınlanmış
-paketlerde ve kurulu uygulamada yok.
+2026-12-07: GUI'de diskte değişen dosyayı otomatik yenileme `20261207.134722` ile yayınlandı (4 iş akışı
+yeşil, 16 dosya). Önceki sürümlerde `gui-release.yml` YAML hatası yüzünden masaüstü paketi çıkmıyordu.
