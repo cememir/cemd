@@ -57,6 +57,9 @@
       "icon": "assets/icon.png",
       "mimeTypes": ["text/markdown", "text/x-markdown"]
     },
+    "deb": {
+      "afterInstall": "scripts/after-install.tpl"
+    },
     "win": {
       "target": ["nsis", "portable"],
       "icon": "assets/icon.png"

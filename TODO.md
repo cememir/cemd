@@ -48,9 +48,10 @@
 - ✅ Eski `v0.1.0` / `v0.1.1` tag + release'leri silindi (kullanıcı tarafından; doğrulandı: uzakta
   yalnız 4 tarih-saat etiketi kaldı) `[muslu-MS-7C08#3f2f9919 · 2026-07-27 18:25]`
 - ✅ GUI: açık dosya diskte değişince kendiliğinden yenilenir (kaydedilmemiş değişiklik varsa sorar) `[the-muslu#278d0013 · 2026-12-07 13:32]`
+- ✅ `.deb`: kurulumda `chrome-sandbox` izni 4755 (Ubuntu 24.04'te cemd sessizce kapanıyordu); sonraki sürümle yayına çıkar `[the-muslu#3083e6a8 · 2026-12-24 18:27]`
 
 ## 🟡 Yapılıyor
-- 🟡 `.deb`: kurulumda `chrome-sandbox` izni 4755 olsun (Ubuntu 24.04'te cemd sessizce kapanıyor) `[the-muslu#3083e6a8 · 2026-12-24 18:26]`
+- (yok)
 
 ## ⬜ Yapılacak
 
