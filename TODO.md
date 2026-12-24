@@ -51,7 +51,7 @@
 - ✅ `.deb`: kurulumda `chrome-sandbox` izni 4755 (Ubuntu 24.04'te cemd sessizce kapanıyordu); sonraki sürümle yayına çıkar `[the-muslu#3083e6a8 · 2026-12-24 18:27]`
 
 ## 🟡 Yapılıyor
-- (yok)
+- 🟡 Yeni sürüm: `.deb` sandbox düzeltmesi tüm platformlarla yayına `[the-muslu#3083e6a8 · 2026-12-24 18:31]`
 
 ## ⬜ Yapılacak
 

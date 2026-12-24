@@ -30,6 +30,9 @@ Bağlantılar her zaman **en son sürümü** doğrudan indirir:
 | 📱 iOS | [.ipa (imzasız)](https://github.com/cememir/cemd/releases/latest/download/cemd_ios_unsigned.ipa) — AltStore/Sideloadly ile yan yükleme |
 | ⌨️ Terminal (CLI) | [Linux x64](https://github.com/cememir/cemd/releases/latest/download/cemd_linux_amd64.tar.gz) · [Linux arm64](https://github.com/cememir/cemd/releases/latest/download/cemd_linux_arm64.tar.gz) · [macOS arm64](https://github.com/cememir/cemd/releases/latest/download/cemd_darwin_arm64.tar.gz) · [macOS x64](https://github.com/cememir/cemd/releases/latest/download/cemd_darwin_amd64.tar.gz) · [Windows x64](https://github.com/cememir/cemd/releases/latest/download/cemd_windows_amd64.zip) |
 
+> **Ubuntu 24.04 ve sonrası:** `.deb` paketini kur. AppImage orada `libfuse2t64` paketini ister ve
+> Chromium sandbox'ı kısıtlandığı için yalnız `./cemd_linux.AppImage --no-sandbox` ile açılır.
+
 > Sürüm numaraları tarih-saat biçimindedir: `YYYYMMDD.HHMMSS` (ör. `20260727.151621`).
 
 ## Kurulum
