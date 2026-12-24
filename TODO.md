@@ -49,9 +49,10 @@
   yalnız 4 tarih-saat etiketi kaldı) `[muslu-MS-7C08#3f2f9919 · 2026-07-27 18:25]`
 - ✅ GUI: açık dosya diskte değişince kendiliğinden yenilenir (kaydedilmemiş değişiklik varsa sorar) `[the-muslu#278d0013 · 2026-12-07 13:32]`
 - ✅ `.deb`: kurulumda `chrome-sandbox` izni 4755 (Ubuntu 24.04'te cemd sessizce kapanıyordu); sonraki sürümle yayına çıkar `[the-muslu#3083e6a8 · 2026-12-24 18:27]`
+- ✅ Sürüm `20261224.183124` yayınlandı: `.deb` sandbox düzeltmesi yayındaki pakette doğrulandı; iOS hariç tüm platformlar `[the-muslu#3083e6a8 · 2026-12-24 18:49]`
 
 ## 🟡 Yapılıyor
-- 🟡 Yeni sürüm: `.deb` sandbox düzeltmesi tüm platformlarla yayına `[the-muslu#3083e6a8 · 2026-12-24 18:31]`
+- (yok)
 
 ## ⬜ Yapılacak
 
@@ -59,3 +60,5 @@
 
 - ⬜ iOS `.ipa`'yı gerçek cihazda yan yükleyerek dene — CI derlemesi dört sürümdür yeşil,
   cihaz testi yapılmadı `[muslu-MS-7C08#3f2f9919 · 2026-07-27 17:00]`
+- ⬜ `20261224.183124` için iOS `.ipa` eksik (GitHub macOS runner'ı ayıramadı, kod hatası değil; README `.ipa` bağlantısı 404).
+  Beklenen: kullanıcı https://github.com/cememir/cemd/actions/runs/51615401083 sayfasında "Re-run failed jobs" desin `[the-muslu#3083e6a8 · 2026-12-24 18:49]`

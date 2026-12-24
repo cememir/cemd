@@ -42,3 +42,6 @@ Mimari yeniden keşfi yapma — `CLAUDE.md` yeterli. Bkz. [[yayin-referanslari]]
 
 2026-12-07: GUI'de diskte değişen dosyayı otomatik yenileme `20261207.134722` ile yayınlandı (4 iş akışı
 yeşil, 16 dosya). Önceki sürümlerde `gui-release.yml` YAML hatası yüzünden masaüstü paketi çıkmıyordu.
+
+2026-12-24: `20261224.183124` yayınlandı (iOS hariç; açık iş `TODO.md`'de). `.deb` artık `chrome-sandbox`'ı
+4755 kurar; AppImage Ubuntu 24.04+'da hâlâ `--no-sandbox` ister, sandbox bilinçli olarak kapatılmadı.
