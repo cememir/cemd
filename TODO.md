@@ -50,7 +50,7 @@
 - ✅ GUI: açık dosya diskte değişince kendiliğinden yenilenir (kaydedilmemiş değişiklik varsa sorar) `[the-muslu#278d0013 · 2026-12-07 13:32]`
 
 ## 🟡 Yapılıyor
-- (yok)
+- 🟡 `.deb`: kurulumda `chrome-sandbox` izni 4755 olsun (Ubuntu 24.04'te cemd sessizce kapanıyor) `[the-muslu#3083e6a8 · 2026-12-24 18:26]`
 
 ## ⬜ Yapılacak
 
